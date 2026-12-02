@@ -207,8 +207,17 @@ def changed(a, b):
 # ---------------------------------------------------------------- the play session
 
 class Session:
-    def __init__(self, game, minutes, port, display, out, watch, seed):
+    def __init__(self, game, minutes, port, display, out, watch, seed, device_controls=None, start_keys=None):
         self.g, self.minutes, self.out, self.watch = game, minutes, os.path.join(out, game['name']), watch
+        self.device_controls = device_controls
+        self.start_keys = start_keys
+        self.device_keys = set().union(*device_controls) if device_controls else None
+        if self.device_keys is not None:
+            if start_keys is None:
+                self.start_keys = ['Return'] if 'Return' in self.device_keys else []
+            for key in self.start_keys:
+                if not key.startswith('wait:') and key not in self.device_keys:
+                    raise ValueError(f"{game['name']}: start key {key!r} is unavailable on this controller")
         shutil.rmtree(self.out, ignore_errors=True)
         os.makedirs(os.path.join(self.out, 'shots'))
         self.emu = Emu(game['name'], port, display, watch)
@@ -263,6 +272,8 @@ class Session:
             self.notes['name_prompt'] = True
             self.ev('NAME', 'name prompt: ' + ' | '.join(l for l in text.splitlines() if NAME_RE.search(l))[:100])
             self.shot(scr, 'name_prompt')
+            if self.device_controls and not {'a', 'Return'}.issubset(self.device_keys):
+                return
             for ch in 'aaa':
                 self.press(ch, 150)
                 time.sleep(0.25)
@@ -287,6 +298,15 @@ class Session:
 
     def start_game(self, acts):
         """Tap the usual start keys one by one until the screen starts to move."""
+        if self.start_keys is not None:
+            for key in self.start_keys:
+                if key.startswith('wait:'):
+                    time.sleep(float(key[5:]))
+                else:
+                    self.press(key, 300)
+                    time.sleep(1.5)
+            self.notes['start_keys'] = self.start_keys
+            return
         cands = ['Return', 'Space'] + [k for k in acts if k not in ('Return', 'Space')]
         for k in cands[:12]:
             a = self.emu.screen()
@@ -300,7 +320,7 @@ class Session:
         self.verbose = verbose
         self.pool = cf.ThreadPoolExecutor(1)
         self.last_name = -999
-        dirs, acts = controls(self.g)
+        dirs, acts = self.device_controls or controls(self.g)
         self.notes.update(dir_keys=dirs, action_keys=acts)
         self.ev('controls', 'dirs=%s actions=%s hint=%s' % (dirs, acts, self.g['hint'][:80]))
         self.ev('web', 'http://localhost:%d/' % self.port)
@@ -367,7 +387,10 @@ class Session:
             # stuck: nothing changes for 8 s -> try the start keys, each nudge continues where the last stopped
             if self.t() - last_change > 8:
                 self.notes['stuck'] += 1
-                pool = ['Return', 'Space'] + [k for k in acts if not k.startswith('F')] + ['0', '1', '2', '3', '4', 'y', 'n', 'h'] + [k for k in acts if k.startswith('F')]
+                if self.device_controls:
+                    pool = acts + dirs
+                else:
+                    pool = ['Return', 'Space'] + [k for k in acts if not k.startswith('F')] + ['0', '1', '2', '3', '4', 'y', 'n', 'h'] + [k for k in acts if k.startswith('F')]
                 pool = [k for i, k in enumerate(pool) if k not in pool[:i]]
                 base = scr
                 tried = []
@@ -375,7 +398,7 @@ class Session:
                     k = pool[self.nudge % len(pool)]; self.nudge += 1
                     tried.append(k)
                     self.press(k, 250); time.sleep(0.3)
-                    if k != 'Return':
+                    if k != 'Return' and (self.device_keys is None or 'Return' in self.device_keys):
                         self.press('Return', 200)
                     time.sleep(0.5)
                     if changed(base, self.emu.screen()) > 300:

@@ -24,7 +24,7 @@
  },
  "VOTRELCI": {
   "pad": [
-   "Return"
+   "Space"
   ],
   "remote": [
    "Return"
@@ -189,10 +189,7 @@
   ]
  },
  "TANK": {
-  "pad": [
-   "s",
-   "wait:2"
-  ]
+  "pad": []
  },
  "STRIPPED": {
   "pad": [

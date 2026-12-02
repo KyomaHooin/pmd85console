@@ -615,7 +615,7 @@ DIFFT:  DB 2,1,1,7,10,7,40,15
 DIFFS:  DB 0,0,1,3,2,3,3,4,4,5
 S_LV:   DB "1 LAHKA",0,"2 STREDNA",0,"3 NORMALNA",0,"4 TAZKA",0,"5 NOCNA MORA",0
 S_T5:   DB "OBTIAZNOST:",0
-S_T6:   DB "MEDZERNIK STRELBA  1 NOZ  2 PISTOL  M HUDBA",0
+S_T6:   DB "SPACE/ENTER STRELBA  1 NOZ  2 PISTOL M HUDBA",0
 S_T7:   DB ", . = UKROK    STOP = KONIEC LEVELU",0
 
 ; rnd: A = nahodne cislo (16 bit LFSR, 8 krokov); zachova B, C
@@ -890,8 +890,13 @@ fire_key: mvi a,0
         out 0F4H
         in 0F5H
         ani 10H
+        jz fk_down
+        mvi a,14
+        out 0F4H
+        in 0F5H
+        ani 10H
         jnz fk_up
-        lda FHELD
+fk_down: lda FHELD
         ora a
         rnz
         mvi a,1

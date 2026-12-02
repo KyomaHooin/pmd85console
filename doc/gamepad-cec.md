@@ -3,10 +3,9 @@
 [← back to README](../README.md)
 
 Pad = can the game be played with the gamepad (the keys of the pad come from the defaults and the `pad:` entries of `REMAP`).
-CEC = can it be played with the TV remote (cursor keys, OK, Back; no letters or digits). `ano` = the game was played for 15 minutes by
-`tools/playtest/ptest.py` with only those keys and it responded all the time (the pad and the remote cannot do more than that), `nie` = it needs the keyboard,
-`neurčené` = not decided (see the note). The test shows that the game starts and reacts, not that it is comfortable to play; check by hand
-(see [games-check.md](games-check.md)).
+CEC = can it be played with the TV remote (cursor keys, OK, Back; no letters or digits). `ano` records a positive playtest result, `nie` means the game needs the keyboard, and `neurčené` means the result is undecided.
+Earlier 15-minute runs could send extra keyboard keys when the screen stopped changing or a name prompt appeared.
+Those results need confirmation with the corrected playtest or the physical controller (see [games-check.md](games-check.md)).
 
 | Game | Pad | CEC | Note |
 |---|---|---|---|
@@ -37,7 +36,7 @@ CEC = can it be played with the TV remote (cursor keys, OK, Back; no letters or 
 | PEXESO | ano | nie | menu 2 = proti počítaču (pad: X) |
 | PEXESO2 | ano | nie | menu 2 = proti počítaču (pad: X) |
 | PANGO | ano | nie | G štart (pad: Y), Enter na úvodnej strane, O P E D cez D-pad, pauza RCL (RB) |
-| DOOM85 | ano | ano | Enter = štart a nová hra po konci; pad: X = nôž, Y = pištoľ; ovládač nemá streľbu mimo OK (Enter) – hrateľné obmedzene |
+| DOOM85 | ano | ano | OK (Enter) spustí hru, počas hry strieľa a po konci spustí novú hru. Na gamepade X vyberie nôž a Y pištoľ. |
 | FARAON | nie | nie | textová hra, príkazy z klávesnice |
 | MESTO | nie | nie | textová hra |
 | BKP | nie | nie | textová hra |
