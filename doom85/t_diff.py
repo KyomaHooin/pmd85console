@@ -39,3 +39,4 @@ s.pc = org; s.stop = {syms['main']}; s.run(30_000_000)
 ok = s.m[0x4F30] == 2 and s.m[0x4F31] == 3
 print('titulka klavesmi E/Y: uroven', s.m[0x4F30], 'priserok', s.m[0x4F31], 'OK' if ok else 'CHYBA')
 print('chyby', bad + (not ok))
+sys.exit(1 if bad + (not ok) else 0)

@@ -50,6 +50,28 @@ int main (int, char **argv)
   }
   CHECK (Slurp (sA.c_str ()) == "0123456789", "all the bytes of a slow save are in the file");
 
+  printf ("Fix 2c: a status poll in the same millisecond as a byte of the save does not cut it\n");
+  for (int n = 0 ; n < 20 ; n ++)
+  {
+    remove (sA.c_str ());
+    TAPSetSaveFile (sA);
+    TAPNextInputFile (std::vector <std::string> (1, sG));
+    for (int i = 0 ; i < 3 ; i ++) TAPReadData ();
+    Wait ();
+    Uint32 t = SDL_GetTicks ();
+    while (SDL_GetTicks () == t) ;            // at the start of a tick, the even ones too
+    TAPWriteData ('A');
+    TAPInputFileStatus ();
+    TAPWriteData ('B');
+    if (Slurp (sA.c_str ()) != "AB")
+    {
+      CHECK (false, "write, status and write in one tick keep both bytes");
+      break;
+    }
+    if (n == 19)
+      CHECK (true, "write, status and write in one tick keep both bytes");
+  }
+
   printf ("Fix 3: the tape flags do not survive into the next game\n");
   Put (sB.c_str (), "SSS");
   TAPSetSaveFile (sA);

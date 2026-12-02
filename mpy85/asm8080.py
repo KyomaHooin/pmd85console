@@ -136,6 +136,11 @@ def assemble(text, listing=None):
             except (AsmError, ValueError, IndexError) as ex:
                 raise AsmError('line %d: %s: %s' % (n, ex, raw.strip()))
             if op == 'ORG':
+                if org is not None and out:
+                    # A later ORG: the image is one block from the first one, the gap is filled with zeros.
+                    if data < pc:
+                        raise AsmError('line %d: ORG %04Xh goes back below %04Xh: %s' % (n, data, pc, raw.strip()))
+                    out += bytes(data - pc)
                 pc = data
                 if org is None:
                     org = pc

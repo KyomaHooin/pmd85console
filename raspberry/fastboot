@@ -46,9 +46,13 @@ apply)
   [ -e /lib/netplan/00-network-manager-all.yaml ] && chmod 600 /lib/netplan/00-network-manager-all.yaml
 
   if ls /etc/netplan/90-NM-*.yaml >/dev/null 2>&1; then
-    nmcli -g NAME con show | grep -qx "$IFACE" || \
+    # A profile of that name may exist already (not ours): it is used and revert leaves it. The UUID of the profile made
+    # here is kept, revert deletes only that one.
+    if ! nmcli -g NAME con show | grep -qx "$IFACE"; then
       nmcli con add type ethernet ifname "$IFACE" con-name "$IFACE" connection.autoconnect yes \
         connection.autoconnect-priority 100 ipv4.method auto ipv6.method auto >/dev/null
+      nmcli -g connection.uuid con show "$IFACE" > "$BACKUP/created-profile"
+    fi
     [ -e "/etc/NetworkManager/system-connections/$IFACE.nmconnection" ] || \
       { echo "profile $IFACE was not saved, netplan files left untouched" >&2; exit 1; }
     rm -f /etc/netplan/90-NM-*.yaml
@@ -101,8 +105,12 @@ revert)
   rmdir "$DROPIN" 2>/dev/null || true
   [ -e "$BACKUP/fstab" ] && cp "$BACKUP/fstab" /etc/fstab
   systemctl daemon-reload
-  [ -d "$BACKUP" ] && cp -a "$BACKUP"/. /etc/netplan/
-  nmcli con delete "$IFACE" 2>/dev/null || true
+  # Only the netplan files (the backup directory holds other files of this script too).
+  for f in "$BACKUP"/*.yaml; do [ -e "$f" ] && cp -a "$f" /etc/netplan/; done
+  if [ -s "$BACKUP/created-profile" ]; then
+    nmcli con delete uuid "$(cat "$BACKUP/created-profile")" 2>/dev/null || true
+    rm -f "$BACKUP/created-profile"
+  fi
   echo "reverted, reboot"
   ;;
 *)

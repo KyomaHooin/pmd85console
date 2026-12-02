@@ -1912,6 +1912,11 @@ sf_two: mvi a,')'
         jmp sf_have2
 sf_have: mvi a,')'
         call expect
+        pop h                   ; range(a,b,0) is an error (ValueError), the loop would never end
+        push h
+        mov a,h
+        ora l
+        jz e_args
 sf_have2: mvi a,':'
         call expect
         call cur

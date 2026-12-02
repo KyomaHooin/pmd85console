@@ -60,4 +60,12 @@ for name, lines in tests.items():
     if not ok:
         bad += 1
         print('  got:', repr(got)); print('  exp:', repr(exp))
+# range s nulovym krokom: chyba hned (CPython ValueError), ziadna iteracia, REPL pokracuje
+o, _, _ = t_mpy.run(["for i in range(1,2,0): print(i)", "print(7)", ""], maxsteps=3_000_000)
+ok = 'ARGUMENTY' in o and '\n1\n' not in o and '\n7' in o
+print(('OK  ' if ok else 'FAIL'), 'range0')
+if not ok:
+    bad += 1
+    print('  got:', repr(o[:200]))
 print('bad', bad)
+sys.exit(1 if bad else 0)

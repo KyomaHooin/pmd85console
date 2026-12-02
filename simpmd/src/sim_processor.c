@@ -777,30 +777,29 @@ InstAllRegisterPairs (InstDADSrc)
 
 // DAA
 
-// Not at all sure how DAA should really set the flags ...
+// DAA of the 8080: the corrections are decided from the value before them (as in the emulators that pass 8080EXM),
+// the carry stays set when it was, the other flags are of the corrected byte (AC: carry out of bit 3 of the addition).
 
 void InstDAA ()
 {
   CPU_LOG_INST_X (DAA);
-  uint iResult = RegA;
-  // Correct the lower nibble ...
-  if ((iResult & 0xF) > 0x9 || FlagH)
+  byte iA = RegA;
+  byte iLow = iA & 0xF, iHigh = iA >> 4;
+  byte iCorrection = 0;
+  bool bCarry = FlagC;
+  if (FlagH || iLow > 9)
+    iCorrection |= 0x06;
+  if (FlagC || iHigh > 9 || (iHigh >= 9 && iLow > 9))
   {
-    iResult += 0x6;
-    FlagH = (iResult & 0xF) < 0x6;
+    iCorrection |= 0x60;
+    bCarry = true;
   }
-  else FlagH = false;
-  // Correct the upper nibble ...
-  if ((iResult & 0xF0) > 0x90 || FlagC)
-  {
-    iResult += 0x60;
-    FlagC = (iResult & 0xF0) < 0x60;
-  }
-  else FlagC = false;
-  // Set the remaining flags ...
-  FlagS = (iResult > 127);
-  FlagZ = ((byte) iResult == 0);
-  FlagP = abParity [(byte) iResult];
+  byte iResult = iA + iCorrection;
+  FlagH = (iLow + (iCorrection & 0xF)) > 0xF;
+  FlagC = bCarry;
+  FlagS = (iResult & 0x80) != 0;
+  FlagZ = (iResult == 0);
+  FlagP = abParity [iResult];
   // Store the result ...
   RegA = iResult;
   // Update the clock ...

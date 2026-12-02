@@ -5,6 +5,7 @@ import pmdplay as p
 name,mode,minutes,slot=sys.argv[1],sys.argv[2],float(sys.argv[3]),int(sys.argv[4])
 START=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'starts.json')))
 PAD_DEF={'up':'e','down':'z','left':'Left','right':'Right','a':'Space','b':'Return','x':'h','y':'i','lb':'Left Shift','rb':'Keypad +','start':'Return'}
+p.prepare()
 games=p.load_games()
 g=games[name]
 def padkeys():

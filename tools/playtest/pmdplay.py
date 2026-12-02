@@ -17,7 +17,10 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 GAMES_LST = os.path.join(REPO, 'simpmd', 'data', 'games.lst')
-BIN = os.path.expanduser('~/tmp/playtest/bin/simpmd')
+# The emulator of this working tree: tools/run-local.sh builds it and copies games.lst, the tapes and the ROMs into its share
+# directory, so the keys read here, the tapes and the binary are of one version (see prepare()).
+BIN = os.path.expanduser('~/tmp/simpmd-local/bin/simpmd')
+RUN_LOCAL = os.path.join(REPO, 'tools', 'run-local.sh')
 OUT = os.path.expanduser('~/tmp/playtest/out')
 
 NO_BLINK = bytes(b & 0x7F for b in range(256))
@@ -27,6 +30,19 @@ KEY_WORDS = {'space': 'Space', 'enter': 'Return', 'return': 'Return', 'end': 'En
              'home': 'Home', 'shift': 'Left Shift'}
 DIRS = {'Left', 'Right', 'Up', 'Down', 'e', 'z'}
 NEVER = {'Escape', 'Left Ctrl', 'Right Ctrl'}     # Esc held leaves the game, Ctrl is STOP
+
+
+def prepare():
+    """Build the emulator of the working tree and copy its data into the share directory (once at a time: parallel
+    playtests wait for each other). PMDPLAY_NOBUILD=1 skips it."""
+    if os.environ.get('PMDPLAY_NOBUILD'):
+        return
+    import fcntl
+    with open(os.path.expanduser('~/tmp/simpmd-local.lock'), 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        r = subprocess.run(['sh', RUN_LOCAL, '-n'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if r.returncode:
+            sys.exit('build failed:\n' + r.stdout)
 
 
 # ---------------------------------------------------------------- games.lst
@@ -434,6 +450,7 @@ def main():
     ap.add_argument('--out', default=OUT)
     ap.add_argument('--seed', type=int, default=1)
     a = ap.parse_args()
+    prepare()
     games = load_games()
     names = list(games) if a.all else [n for n in (a.games or '').split(',') if n]
     unknown = [n for n in names if n not in games]
