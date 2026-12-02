@@ -20,6 +20,7 @@ limitations under the License.
 
 #include "sim_common.h"
 
+#include <atomic>
 #include <map>
 #include <utility>
 
@@ -72,9 +73,30 @@ static volatile byte iKeyColumn;
 
 /** Read from keyboard row register.
  */
+/// Reads of the keyboard row by the simulated processor, and those that returned a pressed key (for typing PMD_KEYS).
+static volatile uint32 iScanCount;
+static volatile uint32 iSeenCount;
+
 byte KBDReadRow ()
 {
-  return (iKeyShifts & abKeyMatrix [iKeyColumn]);
+  byte iRow = iKeyShifts & abKeyMatrix [iKeyColumn];
+  iScanCount ++;
+  // The bits 0-4 are the keys of the column, 5 and 6 [Shift] and [Stop]; all set is nothing pressed.
+  if ((iRow & 0x7F) != 0x7F)
+    iSeenCount ++;
+  return (iRow);
+}
+
+/// Number of keyboard row reads so far, it grows only while the program scans the keyboard (waits for a key).
+uint32 KBDScanCount ()
+{
+  return (iScanCount);
+}
+
+/// Number of keyboard row reads that saw a pressed key.
+uint32 KBDSeenCount ()
+{
+  return (iSeenCount);
 }
 
 
@@ -106,14 +128,34 @@ void KBDWriteColumn (byte iData)
  *
  *  @arg pEvent The event to handle.
  */
-void KBDEventHandler (const SDL_KeyboardEvent *pEvent)
+/// Games with JOYONLY in the note: while the program polls the joystick, the keys that are the joystick (the cursor keys and Space,
+/// also the pad keys on them) do not go to the keyboard matrix, only to the joystick bits. JETSET WILLY takes Space on the keyboard
+/// for pause, so the fire button would pause the game when it is not held together with a direction.
+/// The program polls the joystick when it read the port within this time (MTRON reads it 6 times a second, JSWILLY on every frame).
+#define JOYSTICK_POLL_MS        1000
+static std::atomic <bool> bJoystickOnly (false);
+static std::atomic <Uint32> iJoystickRead (0);
+
+void KBDSetJoystickOnly (bool bOn)
 {
-  //printf("%s key!\n",SDL_GetKeyName(pEvent->keysym.sym));
+  bJoystickOnly = bOn;
+}
+
+void KBDJoystickPolled ()
+{
+  iJoystickRead = SDL_GetTicks () + 1;
+}
+
+static void KBDApply (SDL_Keycode iSym, Uint8 iState)
+{
+  if (iState == SDL_PRESSED && bJoystickOnly && iJoystickRead && SDL_GetTicks () + 1 - iJoystickRead < JOYSTICK_POLL_MS &&
+      (iSym == SDLK_SPACE || iSym == SDLK_LEFT || iSym == SDLK_RIGHT || iSym == SDLK_UP || iSym == SDLK_DOWN))
+    return;                     // a release is always applied, so no key stays down
   // Find the location of the key in the key map
-  tKeyMap::iterator xLocation = oKeyMap.find (pEvent->keysym.sym);
+  tKeyMap::iterator xLocation = oKeyMap.find (iSym);
   if (xLocation != oKeyMap.end ())
   {
-    switch (pEvent->state)
+    switch (iState)
     {
       case SDL_PRESSED:
         // Pressing a key resets the relevant bit of the keyboard matrix
@@ -126,11 +168,11 @@ void KBDEventHandler (const SDL_KeyboardEvent *pEvent)
     }
   }
   // Shift keys have special handling
-  else switch (pEvent->keysym.sym)
+  else switch (iSym)
   {
     case SDLK_LSHIFT:
     case SDLK_RSHIFT:
-      switch (pEvent->state)
+      switch (iState)
       {
         case SDL_PRESSED:  iKeyShifts &= ~PMD_KBD_SHIFT_MASK; break;
         case SDL_RELEASED: iKeyShifts |=  PMD_KBD_SHIFT_MASK; break;
@@ -138,12 +180,96 @@ void KBDEventHandler (const SDL_KeyboardEvent *pEvent)
       break;
     case SDLK_LCTRL:
     case SDLK_RCTRL:
-      switch (pEvent->state)
+      switch (iState)
       {
         case SDL_PRESSED:  iKeyShifts &= ~PMD_KBD_STOP_MASK; break;
         case SDL_RELEASED: iKeyShifts |=  PMD_KBD_STOP_MASK; break;
       }
       break;
+  }
+}
+
+
+
+/** Minimal time a key stays pressed [ms].
+ *
+ *  The event loop can fall behind on a slow machine and deliver press and release
+ *  of a key at once, the emulated keyboard scan would then never see the key.
+ */
+#define PMD_KBD_HOLD_MS         60
+
+/// Minimal hold time of the running game [ms], PMD_KBD_HOLD_MS by default (see KBDSetHold).
+static int iHoldMs = PMD_KBD_HOLD_MS;
+
+/** Sets the minimal time a key stays pressed.
+ *
+ *  A game in BASIC reads the key (INKEY) once in a pass of its loop, in BOMBARDE it is about 150 ms,
+ *  a shorter tap of a gamepad button is missed in a part of the passes.
+ */
+void KBDSetHold (int iMs)
+{
+  iHoldMs = iMs;
+}
+
+/// Time of the last press of a key.
+static std::map <SDL_Keycode, Uint32> oPressTime;
+/// Releases waiting for the minimal hold time, key and time of the release.
+static std::map <SDL_Keycode, Uint32> oPendingRelease;
+
+
+/// The cursor keys and Space as the PMD 85 joystick, a low bit is a pressed key (see GPDJoystickByte for the bits).
+static std::atomic <byte> iJoystickKeys (0xFF);
+
+byte KBDJoystickByte ()
+{
+  return (iJoystickKeys);
+}
+
+static void KBDJoystickKey (SDL_Keycode iSym, bool bPressed)
+{
+  byte iMask = iSym == SDLK_DOWN ? 0x01 : iSym == SDLK_UP ? 0x02 : iSym == SDLK_RIGHT ? 0x04 :
+               iSym == SDLK_LEFT ? 0x08 : iSym == SDLK_SPACE ? 0x10 : 0;
+  if (iMask)
+    iJoystickKeys = bPressed ? iJoystickKeys & ~iMask : iJoystickKeys | iMask;
+}
+
+
+void KBDEventHandler (const SDL_KeyboardEvent *pEvent)
+{
+  SDL_Keycode iSym = pEvent->keysym.sym;
+  KBDJoystickKey (iSym, pEvent->state == SDL_PRESSED);
+  Uint32 iNow = SDL_GetTicks ();
+  switch (pEvent->state)
+  {
+    case SDL_PRESSED:
+      oPressTime [iSym] = iNow;
+      oPendingRelease.erase (iSym);
+      TAPKeyPressed ();
+      KBDApply (iSym, SDL_PRESSED);
+      break;
+    case SDL_RELEASED:
+      if (oPressTime.count (iSym) && iNow - oPressTime [iSym] < (Uint32) iHoldMs)
+        oPendingRelease [iSym] = oPressTime [iSym] + iHoldMs;
+      else
+        KBDApply (iSym, SDL_RELEASED);
+      break;
+  }
+}
+
+
+/** Releases the keys held for the minimal time, called periodically. */
+void KBDPoll ()
+{
+  Uint32 iNow = SDL_GetTicks ();
+  for (std::map <SDL_Keycode, Uint32>::iterator xKey = oPendingRelease.begin (); xKey != oPendingRelease.end ();)
+  {
+    if ((Sint32) (iNow - xKey->second) >= 0)
+    {
+      KBDApply (xKey->first, SDL_RELEASED);
+      oPendingRelease.erase (xKey++);
+    }
+    else
+      ++xKey;
   }
 }
 
@@ -181,6 +307,7 @@ void KBDInitialize ()
     { SDLK_INSERT,              1, 13 },                // WRK
     { SDLK_DELETE,              1, 14 },                // CD
     { SDLK_KP_PLUS,             1, 15 },                // RCL
+    { SDLK_TAB,                 1, 15 },                // RCL as well, for the keyboards without the numeric keypad
     // Row 2
     { SDLK_1,                   2, 1 },                 // 1
     { SDLK_2,                   2, 2 },                 // 2

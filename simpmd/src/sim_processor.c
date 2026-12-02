@@ -21,14 +21,17 @@ limitations under the License.
 /* MODIFIED
 
  - Removed suspend/resume.
- - Sound commented out.
  - Reset termination token on CPU init.
 
 */
 
 #include "sim_common.h"
+#include <set>
+#include <atomic>
 
 #include <semaphore.h>
+#include <unistd.h>
+#include <string.h>
 
 
 //--------------------------------------------------------------------------
@@ -60,6 +63,11 @@ static sem_t sSignalSuspend;
 static sem_t sSignalResume;
 
 static relaxed_bool bTerminate (false);
+
+// Pause for the saved state: the processor thread parks itself at the next timing check (about every millisecond
+// of the simulated time), so the check costs nothing per instruction.
+static relaxed_bool bPauseRequest (false);
+static relaxed_bool bPaused (false);
 
 
 //--------------------------------------------------------------------------
@@ -141,10 +149,45 @@ inline word MemReadWord (word iAddr)
   return (MemReadByte (iAddr) + ((word) MemReadByte (iAddr + (word) 1) << 8));
 }
 
+/// The RAM under the monitor ROM of the PMD 85-2A (AllRAM), written while the ROM is mapped.
+static byte abRamUnderRom [4096];
+
+/// Debug: PMD_MEMTRACE=<first>-<last> (hex addresses) logs the writes to that range with the address of the instruction.
+static int iTraceFirst = -1, iTraceLast = -1;
+/// Games with NOJOY in the note (or PMD_NOJOY=1): the joystick ports always read 0xFF (no joystick). Games that poll the joystick all
+/// the time, also when the keyboard is chosen (DIZZY, FRED, HORAC, MANIC-2), would take the keys that drive the emulated joystick twice.
+static std::atomic <bool> bJoystickOff (false);
+
+void CPUSetJoystickOff (bool bOff)
+{
+  bJoystickOff = bOff || getenv ("PMD_NOJOY") != NULL;
+}
+
+/// Debug: PMD_IOTRACE=1 logs the first access of the I/O ports that are not known and the polling of the joystick. One flag read at
+/// the start, so the instructions IN and OUT do not look at the environment.
+static bool bIoTrace = false;
+static void MemTraceInit ()
+{
+  bIoTrace = getenv ("PMD_IOTRACE") != NULL;
+  const char *pTrace = getenv ("PMD_MEMTRACE");
+  unsigned iFirst, iLast;
+  if (pTrace && sscanf (pTrace, "%x-%x", &iFirst, &iLast) == 2)
+  {
+    iTraceFirst = (int) iFirst;
+    iTraceLast = (int) iLast;
+  }
+}
+
 /// Writes a byte to simulated memory array if it is writable.
 inline void MemWriteByte (word iAddr, byte iData)
 {
-  if (abMemoryMask [iAddr]) abMemoryData [iAddr] = iData;
+  if (__builtin_expect (iTraceFirst >= 0, 0) && iAddr >= iTraceFirst && iAddr <= iTraceLast)
+    fprintf (stderr, "W %04x=%02x pc %04x\n", iAddr, iData, (int) RegPC);
+  byte iMask = abMemoryMask [iAddr];
+  if (iMask == 1)
+    abMemoryData [iAddr] = iData;
+  else if (iMask == 2)
+    abRamUnderRom [iAddr & 0x0FFF] = iData;
 }
 
 /// Writes a word to simulated memory array if it is writable.
@@ -734,30 +777,29 @@ InstAllRegisterPairs (InstDADSrc)
 
 // DAA
 
-// Not at all sure how DAA should really set the flags ...
+// DAA of the 8080: the corrections are decided from the value before them (as in the emulators that pass 8080EXM),
+// the carry stays set when it was, the other flags are of the corrected byte (AC: carry out of bit 3 of the addition).
 
 void InstDAA ()
 {
   CPU_LOG_INST_X (DAA);
-  uint iResult = RegA;
-  // Correct the lower nibble ...
-  if ((iResult & 0xF) > 0x9 || FlagH)
+  byte iA = RegA;
+  byte iLow = iA & 0xF, iHigh = iA >> 4;
+  byte iCorrection = 0;
+  bool bCarry = FlagC;
+  if (FlagH || iLow > 9)
+    iCorrection |= 0x06;
+  if (FlagC || iHigh > 9 || (iHigh >= 9 && iLow > 9))
   {
-    iResult += 0x6;
-    FlagH = (iResult & 0xF) < 0x6;
+    iCorrection |= 0x60;
+    bCarry = true;
   }
-  else FlagH = false;
-  // Correct the upper nibble ...
-  if ((iResult & 0xF0) > 0x90 || FlagC)
-  {
-    iResult += 0x60;
-    FlagC = (iResult & 0xF0) < 0x60;
-  }
-  else FlagC = false;
-  // Set the remaining flags ...
-  FlagS = (iResult > 127);
-  FlagZ = ((byte) iResult == 0);
-  FlagP = abParity [(byte) iResult];
+  byte iResult = iA + iCorrection;
+  FlagH = (iLow + (iCorrection & 0xF)) > 0xF;
+  FlagC = bCarry;
+  FlagS = (iResult & 0x80) != 0;
+  FlagZ = (iResult == 0);
+  FlagP = abParity [iResult];
   // Store the result ...
   RegA = iResult;
   // Update the clock ...
@@ -1181,10 +1223,244 @@ void InstSPHL ()
 
 // IN
 
+/// Output latch of the port C of the system 8255, the games read it back to change single bits (speaker).
+static byte iPortC = 0;
+
+// PMD 85-2A AllRAM. PC4 of the system 8255 chooses what is at 0x8000-0x8FFF: 1 the monitor ROM (a write still goes to the
+// RAM under it), 0 the RAM. PC4 has a pull-up, so with the upper port C an input (control word 0x8A, the monitor does it)
+// the ROM stays; 0x82 makes it an output with the latches cleared (the RAM), the bit set/reset 0x09 and 0x08 and a write to
+// port C change PC4.
+static bool bAllRam = false;
+static bool bRomMapped = true;
+static bool bPchInput = true;
+static byte abRomImage [4096];
+
+static void AllRamMap (bool bRom)
+{
+  if (bRom == bRomMapped)
+    return;
+  if (bRom)
+  {
+    memcpy (abRamUnderRom, abMemoryData + 0x8000, 4096);
+    memcpy (abMemoryData + 0x8000, abRomImage, 4096);
+    for (int i = 0 ; i < 4096 ; i ++)
+      abMemoryMask [0x8000 + i] = 2;
+  }
+  else
+  {
+    memcpy (abMemoryData + 0x8000, abRamUnderRom, 4096);
+    for (int i = 0 ; i < 4096 ; i ++)
+      abMemoryMask [0x8000 + i] = 1;
+  }
+  bRomMapped = bRom;
+}
+
+/// Called after every change of port C or of the mode of the system 8255.
+static void AllRamUpdate ()
+{
+  if (bAllRam)
+    AllRamMap (bPchInput || (iPortC & 0x10));
+}
+
+/// The monitor ROM (4 kB) is at 0x8000-0x8FFF of the memory, the RAM under it is empty and hidden.
+void CPUAllRamEnable (const byte *pRom)
+{
+  memcpy (abRomImage, pRom, 4096);
+  memset (abRamUnderRom, 0, sizeof (abRamUnderRom));
+  memcpy (abMemoryData + 0x8000, abRomImage, 4096);
+  for (int i = 0 ; i < 4096 ; i ++)
+    abMemoryMask [0x8000 + i] = 2;
+  bAllRam = true;
+  bRomMapped = true;
+  bPchInput = true;
+}
+
+void CPUAllRamDisable ()
+{
+  bAllRam = false;
+  bRomMapped = true;
+  bPchInput = true;
+}
+
+bool CPUAllRamActive ()
+{
+  return (bAllRam);
+}
+
+void CPUAllRamSave (byte *pFlags, byte *pHidden)
+{
+  *pFlags = (bRomMapped ? 1 : 0) | (bPchInput ? 2 : 0);
+  // Mapped ROM: the RAM is in abRamUnderRom, otherwise it is the memory (the hidden copy is not up to date).
+  memcpy (pHidden, bRomMapped ? abRamUnderRom : abMemoryData + 0x8000, 4096);
+}
+
+/// Sets the mapping of a saved state (the processor is stopped): the memory of 0x8000-0x8FFF is set by the caller
+/// when the RAM is mapped (the loop of STLoad writes where the mask is 1).
+void CPUAllRamRestore (byte iFlags, const byte *pHidden)
+{
+  bPchInput = (iFlags & 2) != 0;
+  bool bRom = (iFlags & 1) != 0;
+  bRomMapped = !bRom;                  // force the change of the view
+  if (bRom)
+  {
+    memcpy (abRamUnderRom, pHidden, 4096);
+    memcpy (abMemoryData + 0x8000, abRomImage, 4096);
+    for (int i = 0 ; i < 4096 ; i ++)
+      abMemoryMask [0x8000 + i] = 2;
+    bRomMapped = true;
+  }
+  else
+  {
+    for (int i = 0 ; i < 4096 ; i ++)
+      abMemoryMask [0x8000 + i] = 1;
+    memcpy (abMemoryData + 0x8000, pHidden, 4096);
+    bRomMapped = false;
+  }
+}
+
+/// Test of the sound timing (PMD_BEEPSLOW=1): the delay loop of the model 1 monitor beep routine (DCR E, JNZ at 0x88B5)
+/// takes 15 clocks per round, the model 2/2A one 87 (4x XTHL more), so notes of the games sound ~5.5 times longer there.
+/// The loop is slowed down only when called by the beep routine (return address 0x88B1) with a note table in RAM
+/// (a game), the other delays of the monitor and its key click (table in ROM) keep their timing, otherwise the
+/// typing of the autoload commands would take forever.
+#define PMD_BEEP_LOOP           0x88B5
+#define PMD_BEEP_CALLER         0x88B1
+#define PMD_BEEP_EXTRA          72
+static word iBeepLoop = 0;
+
+/// The slow beep loop for the started game ("BEEPSLOW" in its note), PMD_BEEPSLOW=0/1 overrides it.
+void CPUSetBeepSlow (bool bSlow)
+{
+  const char *pEnv = getenv ("PMD_BEEPSLOW");
+  if (pEnv && *pEnv)
+    bSlow = atoi (pEnv) != 0;
+  iBeepLoop = bSlow ? PMD_BEEP_LOOP : 0;
+}
+
+/** ROM module (BASIC-G, Pascal, ...): a 32 KB ROM read through an 8255 at the ports 0x88-0x8B (the address
+ *  decoding is partial, 0x8C mask): the address is written to port B (low) and C (high), a read of port A returns
+ *  the byte (0xFF when the address has the bit 15 set). Without a module the ports read 0xFF.
+ */
+#define ROM_MODULE_SIZE 0x8000
+static byte abRomModule [ROM_MODULE_SIZE];
+static bool bRomModule = false;
+static byte iRomModuleB = 0, iRomModuleC = 0;
+
+void CPURomModuleSet (const byte *pData, size_t iSize)
+{
+  memset (abRomModule, 0xFF, sizeof (abRomModule));
+  iRomModuleB = iRomModuleC = 0;
+  bRomModule = pData != NULL && iSize > 0;
+  if (bRomModule)
+    memcpy (abRomModule, pData, iSize > ROM_MODULE_SIZE ? ROM_MODULE_SIZE : iSize);
+}
+
+static byte RomModuleRead (int iReg)
+{
+  switch (iReg)
+  {
+    case 0: {
+      word wAddr = iRomModuleB | (iRomModuleC << 8);
+      return (wAddr & 0x8000) ? 0xFF : abRomModule [wAddr];
+    }
+    case 1: return (iRomModuleB);
+    case 2: return (iRomModuleC);
+    default: return (0xFF);
+  }
+}
+
+static void RomModuleWrite (int iReg, byte iValue)
+{
+  switch (iReg)
+  {
+    case 1: iRomModuleB = iValue; break;
+    case 2: iRomModuleC = iValue; break;
+    case 3:
+      if (iValue & 0x80)
+        iRomModuleB = iRomModuleC = 0;          // mode set clears the latches
+      else if (iValue & 1)
+        iRomModuleC |= 1 << ((iValue >> 1) & 7);
+      else
+        iRomModuleC &= ~(1 << ((iValue >> 1) & 7));
+      break;
+  }
+}
+
+/** Debug: PMD_JOYFILE=<file> ANDs the first byte of the file into the joystick (a low bit is a pressed input), so a test script
+ *  can drive the joystick without the keyboard. The file is read at most every 20 ms.
+ */
+static byte JoystickFileByte ()
+{
+  static const char *pFile = getenv ("PMD_JOYFILE");
+  static byte iValue = 0xFF;
+  static Uint32 iLast = 0;
+  if (!pFile)
+    return (0xFF);
+  Uint32 iNow = SDL_GetTicks ();
+  if (iNow - iLast >= 20)
+  {
+    iLast = iNow;
+    FILE *pStream = fopen (pFile, "rb");
+    if (pStream)
+    {
+      int iByte = fgetc (pStream);
+      if (iByte != EOF)
+        iValue = (byte) iByte;
+      fclose (pStream);
+    }
+  }
+  return (iValue);
+}
+
+
+
+// The debug traces of the I/O ports (PMD_IOTRACE), outside of the instructions IN and OUT so that these stay small.
+
+static void IoTraceUnknownIn (int iPort)
+{
+  static std::set <int> oSeen;
+  if (oSeen.insert (iPort).second)
+    fprintf (stderr, "IN unknown port %02x pc %04x\n", iPort, (int) RegPC);
+}
+
+static void IoTraceOut (int iPort, byte iValue)
+{
+  static std::set <int> oSeen;
+  if (iPort != 0x1E && iPort != 0xF4 && iPort != 0xF6 && iPort != 0xF7 && oSeen.insert (iPort).second)
+    fprintf (stderr, "OUT port %02x value %02x pc %04x\n", iPort, iValue, (int) RegPC);
+}
+
+/// The first read of each joystick port, and how often the program polls the joystick (reads per second, printed every 2 s).
+static void IoTraceJoystick (int iPort)
+{
+  static std::set <int> oSeen;
+  static unsigned iReads = 0;
+  static Uint32 iWindow = 0;
+  if (oSeen.insert (iPort).second)
+    fprintf (stderr, "IN joystick port %02x pc %04x\n", iPort, (int) RegPC);
+  iReads ++;
+  Uint32 iNow = SDL_GetTicks ();
+  if (iNow - iWindow >= 2000)
+  {
+    if (iWindow && iReads > 1)
+      fprintf (stderr, "JOYPOLL %u reads in %u ms\n", iReads, (unsigned) (iNow - iWindow));
+    iWindow = iNow;
+    iReads = 0;
+  }
+}
+
 void InstIN ()
 {
   CPU_LOG_INST_B (IN);
   int iPort = MemFetchByte ();
+  // The system 8255 is decoded only partially, 0x84-0x87 (and the others matching the mask) alias 0xF4-0xF7.
+  if ((iPort & 0x8C) == 0x84) iPort |= 0xF0;
+  if ((iPort & 0x8C) == 0x88)
+  {
+    RegA = bRomModule ? RomModuleRead (iPort & 3) : 0xFF;
+    iProcessorClock += 10;
+    return;
+  }
   switch (iPort)
   {
     case 0x1E:  RegA = TAPReadData ();
@@ -1195,7 +1471,23 @@ void InstIN ()
                 break;
     case 0xF5:  RegA = KBDReadRow ();
                 break;
+    case 0xF6:  RegA = iPortC;
+                break;
+    // Port B of the optional 8255 at 0x5C: ARKANOID (Lasota) waits in a loop until it reads zero, which is the
+    // state of a machine without that module; the 0xFF of an unknown port would stop the game on its first sound.
+    case 0x5D:  RegA = 0x00;
+                break;
+    // Joystick (8255 at 0x4C-0x4F, mode 0x92: the ports A and B are inputs, Jetpac "Joystick B" reads 0x4D): low bits are
+    // pressed inputs. Both ports show the same joystick: the cursor keys with Space, and the gamepad with the button A.
+    case 0x4C:
+    case 0x4D:  KBDJoystickPolled ();
+                RegA = bJoystickOff ? 0xFF : (KBDJoystickByte () & GPDJoystickByte () & JoystickFileByte ());
+                if (bIoTrace)
+                  IoTraceJoystick (iPort);
+                break;
     default:    RegA = 0xFF;
+                if (bIoTrace)
+                  IoTraceUnknownIn (iPort);
                 break;
   }
   iProcessorClock += 10;
@@ -1207,14 +1499,42 @@ void InstOUT ()
 {
   CPU_LOG_INST_B (OUT);
   int iPort = MemFetchByte ();
+  // The system 8255 is decoded only partially, 0x84-0x87 (and the others matching the mask) alias 0xF4-0xF7.
+  if ((iPort & 0x8C) == 0x84) iPort |= 0xF0;
+  if ((iPort & 0x8C) == 0x88)
+  {
+    if (bRomModule)
+      RomModuleWrite (iPort & 3, RegA);
+    iProcessorClock += 10;
+    return;
+  }
+  if (bIoTrace)
+    IoTraceOut (iPort, RegA);
   switch (iPort)
   {
     case 0x1E:  TAPWriteData (RegA);
                 break;
     case 0xF4:  KBDWriteColumn (RegA);
                 break;
-    //case 0xF6:  SNDWriteSpeaker (RegA);
-    //            break;
+    case 0xF6:  iPortC = RegA;
+                SNDWriteSpeaker (iPortC);
+                AllRamUpdate ();
+                break;
+    case 0xF7:  if (RegA & 0x80)
+                {
+                  // Mode set clears the output latches.
+                  iPortC = 0;
+                  bPchInput = (RegA & 0x08) != 0;
+                }
+                else
+                {
+                  // Bit set/reset of one port C bit.
+                  byte iMask = 1 << ((RegA >> 1) & 7);
+                  iPortC = (RegA & 1) ? (iPortC | iMask) : (iPortC & ~iMask);
+                }
+                SNDWriteSpeaker (iPortC);
+                AllRamUpdate ();
+                break;
   }
   iProcessorClock += 10;
 }
@@ -1362,11 +1682,66 @@ void CPUReset ()
 }
 
 
+//--------------------------------------------------------------------------
+// Slowed-down processor
+//
+// The video processor of the PMD 85 steals memory cycles from the processor, a machine cycle that touches the
+// memory is longer than on a plain 8080 (CALL takes 20 clocks instead of 17, LHLD 19 instead of 16, ...) and the
+// second machine cycle waits one more clock when the clock count is odd. The durations are those of GPMD85Emulator
+// (R. Borik, ChipCpu8080P), the games' delay loops and sounds depend on them. PMD_SLOWCPU=0 turns it off.
+
+/// Duration of the instructions in clocks, a taken conditional call or return is handled separately.
+static const byte abSlowDuration [256] =
+{
+   4, 11,  8,  5,  5,  5,  7,  4,  4, 10,  7,  5,  5,  5,  7,  4,
+   4, 11,  8,  5,  5,  5,  7,  4,  4, 10,  7,  5,  5,  5,  7,  4,
+   4, 11, 18,  5,  5,  5,  7,  4,  4, 10, 19,  5,  5,  5,  7,  4,
+   4, 11, 14,  5, 10, 10, 10,  4,  4, 10, 15,  5,  5,  5,  7,  4,
+   5,  5,  5,  5,  5,  5,  7,  5,  5,  5,  5,  5,  5,  5,  7,  5,
+   5,  5,  5,  5,  5,  5,  7,  5,  5,  5,  5,  5,  5,  5,  7,  5,
+   5,  5,  5,  5,  5,  5,  7,  5,  5,  5,  5,  5,  5,  5,  7,  5,
+   8,  8,  8,  8,  8,  8,  5,  8,  5,  5,  5,  5,  5,  5,  7,  5,
+   4,  4,  4,  4,  4,  4,  7,  4,  4,  4,  4,  4,  4,  4,  7,  4,
+   4,  4,  4,  4,  4,  4,  7,  4,  4,  4,  4,  4,  4,  4,  7,  4,
+   4,  4,  4,  4,  4,  4,  7,  4,  4,  4,  4,  4,  4,  4,  7,  4,
+   4,  4,  4,  4,  4,  4,  7,  4,  4,  4,  4,  4,  4,  4,  7,  4,
+   5, 11, 11, 11, 13, 12,  7, 12,  5, 11, 11, 11, 13, 20,  7, 12,
+   5, 11, 11, 10, 13, 12,  7, 12,  5, 11, 11, 11, 13, 20,  7, 12,
+   5, 11, 11, 20, 13, 12,  7, 12,  5,  5, 11,  4, 13, 20,  7, 12,
+   5, 11, 11,  4, 13, 12,  7, 12,  5,  5, 11,  4, 13, 20,  7, 12
+};
+
+/// Slowed-down processor is on.
+static bool bSlowProcessor = true;
+
+/** Duration of the instruction in clocks when the processor is slowed down by the video processor.
+ *
+ *  @arg bCode The opcode.
+ *  @arg iPlain Clocks the plain 8080 needs, tells whether a conditional call or return was taken.
+ *  @arg iStart Clock count at the start of the instruction.
+ */
+static inline int CPUSlowDuration (byte bCode, int iPlain, int iStart)
+{
+  int iDuration = abSlowDuration [bCode];
+  if ((bCode & 0xC7) == 0xC0 && iPlain > 5)         // Rcc taken
+    iDuration = 13;
+  else if ((bCode & 0xC7) == 0xC4 && iPlain > 11)   // Ccc taken
+    iDuration = 20;
+  return (iDuration + (iStart & 1));
+}
+
+
+/// Simulated clock when TIMAdvance has to synchronize next (sim_timing.c), checked inline to save a call per instruction.
+extern int iTimingDue;
+
 /// Executes the processor instructions.
 void *CPUThread (void *pArgs)
 {
+  const char *pSlow = getenv ("PMD_SLOWCPU");
+  bSlowProcessor = !pSlow || atoi (pSlow) != 0;
+
   // Synchronize the simulated clock and the actual time.
-  //SNDSynchronize ();
+  SNDSynchronize ();
   TIMSynchronize ();
 
   while (__builtin_expect (!bTerminate, true))
@@ -1399,8 +1774,15 @@ void *CPUThread (void *pArgs)
 #endif
 
       // How to get your branch predictor to hate you ...
+      int iStart = iProcessorClock;
       byte bCode = MemFetchByte ();
       apInstructionTable [bCode] ();
+      if (__builtin_expect (bSlowProcessor, true))
+        iProcessorClock = iStart + CPUSlowDuration (bCode, iProcessorClock - iStart, iStart);
+      if (__builtin_expect (iBeepLoop != 0, false) && RegPC == iBeepLoop
+          && (MemReadByte (RegSP) | (MemReadByte (RegSP + 1) << 8)) == PMD_BEEP_CALLER
+          && RegHL < 0x8000)
+        iProcessorClock += PMD_BEEP_EXTRA;
 
 #if defined(DEBUG_CPU_TRACE_INSTRUCTIONS) | defined(DEBUG_CPU_TRACE_REGISTERS)
 
@@ -1410,7 +1792,22 @@ void *CPUThread (void *pArgs)
 #endif
 
       // Advance real time to match simulated time.
-      TIMAdvance ();
+      if (__builtin_expect ((int) (iProcessorClock - iTimingDue) >= 0, false))
+      {
+        TIMAdvance ();
+        if (__builtin_expect (bPauseRequest, false))
+        {
+          std::atomic_thread_fence (std::memory_order_seq_cst);
+          bPaused = true;
+          while (bPauseRequest && !bTerminate)
+            usleep (1000);
+          bPaused = false;
+          std::atomic_thread_fence (std::memory_order_seq_cst);
+          // The clock and the state may have changed, start the real time and the sound again from here.
+          SNDSynchronize ();
+          TIMSynchronize ();
+        }
+      }
     //}
 
     // We were asked to suspend the simulation temporarily.
@@ -1451,6 +1848,69 @@ void CPUResume ()
 }
 
 
+/// Stops the processor thread between two instructions, false when it did not stop in 2 s (it is then released again).
+bool CPUPause ()
+{
+  bPauseRequest = true;
+  for (int i = 0 ; i < 2000 && !bPaused ; i ++)
+    usleep (1000);
+  std::atomic_thread_fence (std::memory_order_seq_cst);
+  // One look at the flag: the answer and the withdrawn request must agree (the thread may park itself just now).
+  bool bStopped = bPaused;
+  if (!bStopped)
+    bPauseRequest = false;
+  return (bStopped);
+}
+
+
+/// Lets the processor thread go on.
+void CPUUnpause ()
+{
+  std::atomic_thread_fence (std::memory_order_seq_cst);
+  bPauseRequest = false;
+}
+
+
+/// The state of the processor, only while the thread is paused.
+void CPUGetState (tCPUState *pState)
+{
+  pState->wPC = RegPC;
+  pState->wSP = RegSP;
+  pState->bA = RegA;
+  pState->bB = RegB;
+  pState->bC = RegC;
+  pState->bD = RegD;
+  pState->bE = RegE;
+  pState->bH = RegH;
+  pState->bL = RegL;
+  pState->bFlags = FlagS | (FlagZ << 1) | (FlagH << 2) | (FlagP << 3) | (FlagC << 4);
+  pState->bPortC = iPortC;
+  pState->iClock = iProcessorClock;
+}
+
+
+/// Sets the state of the processor, only while the thread is paused.
+void CPUSetState (const tCPUState *pState)
+{
+  RegPC = pState->wPC;
+  RegSP = pState->wSP;
+  RegA = pState->bA;
+  RegB = pState->bB;
+  RegC = pState->bC;
+  RegD = pState->bD;
+  RegE = pState->bE;
+  RegH = pState->bH;
+  RegL = pState->bL;
+  FlagS = pState->bFlags & 1;
+  FlagZ = pState->bFlags & 2;
+  FlagH = pState->bFlags & 4;
+  FlagP = pState->bFlags & 8;
+  FlagC = pState->bFlags & 16;
+  iPortC = pState->bPortC;
+  iProcessorClock = pState->iClock;
+}
+
+
 /// Starts the processor thread.
 void CPUStartThread ()
 {
@@ -1482,6 +1942,7 @@ void CPUTerminateThread ()
 
 void CPUInitialize ()
 {
+  MemTraceInit ();
   // Initialize the semaphores for suspend and resume handling.
   //CheckZero (sem_init (&sSignalSuspend, false, 0));
   //printf("Suspend semaphore init..\n");

@@ -1,0 +1,216 @@
+#CATEGORY Pro nejmensi
+#CATEGORY Plosinovky
+#CATEGORY Arkady
+#CATEGORY Strielacky
+#CATEGORY Logicke hry
+#CATEGORY Dema
+#CATEGORY Programovani
+#CATEGORY Programy
+#CATEGORY Naucne
+#CATEGORY Textove adventury
+#CATEGORY 2 hraci
+#CATEGORY Deskove hry
+#FAMILY Plosinovky/MANIC
+#FAMILY Logicke hry/FLAPPY
+#FAMILY Arkady/ARKANOID
+#FAMILY Deskove hry/PEXESO
+#FAMILY Deskove hry/REVERZ
+#FAMILY Plosinovky/PAMPUCH
+#FAMILY Logicke hry/PONTRIS
+#FAMILY Logicke hry/KVADRO
+#FAMILY Plosinovky/WILLY
+#FAMILY Plosinovky/HORACE
+#FAMILY Strielacky/CROSSFIRE
+#FAMILY Arkady/BOULDER
+#FAMILY Programovani/ZOFKA
+#FAMILY Programovani/KAREL
+#FAMILY Programovani/KAREL3D
+#FAMILY Plosinovky/MTRON
+#FAMILY Plosinovky/MYTH
+#FAMILY Programovani/TINYBASIC
+#FAMILY Plosinovky/FRED
+#FAMILY Programovani/DAM
+#FAMILY Programovani/VMON
+#FAMILY Programovani/MRAVEC
+# Games offered by the list menu (Up or [E] in the menu), one per line: NAME;MODEL;NOTE[;REMAP[;PAD[;KEYS[;INPUT]]]]
+# KEYS is a free text with the controls, shown under the list for the selected game (no diacritics).
+# INPUT lists the devices besides the keyboard the game can be played with, shown as icons left of the name: P gamepad
+# (the buttons of the pad are enough), R TV remote control over HDMI-CEC (only cursor keys, OK, digits). Empty = keyboard only or unknown.
+# Rule for R: the game needs at most 5 buttons (the keys of PAD without Escape and without the keys that REMAP maps onto)
+# and all of them are on the remote (cursor keys, OK = Enter, digits). Do not use ';' in the text of a column.
+# NAME is the tape file in the share directory, MODEL is the PMD 85 model (1, 2 or 2A), NOTE is shown
+# in the list (the commands to type), REMAP maps host keys to the PMD 85 keys a game reads (SDL key names,
+# e.g. Left=Left Shift,Right=V: AUTO and ZED steer with [Shift] and [V]). PAD lists the buttons of the web remote
+# control for the game, Label:key,... (SDL key names, key&key presses two at once), the default set is used without it. Generated from simpmd/data/tapes and the table in simpmd/README.
+ADC;2;ROM basic2.rmm, FONT, TYPE LOAD 1, TYPE RUN;Left=F10,Right=F12,E=F8,Z=F11,Up=F8,Down=F11,Space=F1;Left:F10,Right:F12,Up:F8,Down:F11,K0:F1,Esc:Escape;pohyb: sipky, F1 akce;P;Plosinovky
+AIRRAID;1;MGLD 00, JUMP 1000;Return=s,Space=s,Up=r,pad:a=s,pad:b=s,pad:start=r;Left:Left,Right:Right,Start:r,Fire:s,Esc:Escape;R hra, S nebo Space strelba, sipky vlevo/vpravo;PR;Strielacky
+AUTO;1;MGLD 00, JUMP 2000;Left=Left Shift,Right=V;Left:Left,Right:Right,Shift:Left Shift,Esc:Escape;Shift = vlevo, V = vpravo;PR;Arkady
+BARBAR;2;ROM basic2.rmm, FONT, TYPE LOAD 1, TYPE RUN;Left=F10,Right=F12,E=F8,Z=F11,Up=F8,Down=F11,Space=F1,Left Shift=F2;Left:F10,Right:F12,Up:F8,Down:F11,K0:F1,K1:F2,Esc:Escape;pohyb: sipky, F1 mec, F2 pouzij;P;Plosinovky
+BASIC-G;2;ROM basic2.rmm, FONT, TAPESAVE;;;BASIC-G V2.0: vlastni programy z klavesnice (LIST, RUN, ...), SAVE n a LOAD n pres soubor saves/BASIC-G;;Programovani
+BLACK;2;ROM basic2.rmm, FONT, TYPE LOAD 1, TYPE RUN;;;F1-F3 (K0-K2) volba tahu, F5 a F6 (K4, K5) prvni pozice, odpovedi A/N z klavesnice;;Logicke hry
+BLUDISTE;2;MGLD 00;Up=Left Shift,E=Left Shift,H=M,I=Left Ctrl;Forward:Left Shift,Left:Left,Right:Right,Space:Space,M:m,Stop:Left Ctrl,Esc:Escape;krok: Shift, obrat: sipky, M mapa, Ctrl = STOP, konec hry, Space start;P;Arkady
+BOMBARDE;2;ROM basic2.rmm, FONT, KEYHOLD 170, TYPE LOAD 2, TYPE RUN;Space=F1,Left Shift=F6;Bomb:F1,Fire:F6,Esc:Escape;F1 (K0) bomba, F6 (K5) strelba, libovolna klavesa start;P;Strielacky
+BOULD+3;2;MGLD 03;Return=H,Space=H,Up=E,Down=Z;E up:e,Y down:z,Left:Left,Right:Right,H:h,Esc:Escape;H hra, I informace, sipky vlevo/vpravo, E/Y nahoru/dolu (pad a TV: OK = H);PR;Arkady/BOULDER
+BOULDER;1;MGLD 03;Return=H,Space=H,Up=E,Down=Z;E up:e,Y down:z,Left:Left,Right:Right,H:h,Esc:Escape;H hra, I informace, sipky vlevo/vpravo, E/Y nahoru/dolu (pad a TV: OK = H);PR;Arkady/BOULDER
+BUBLSORT;2;ROM basic2.rmm, FONT, TYPE LOAD 0, TYPE RUN;;;ukazka trideni: Enter pokracuje;;Naucne
+CATEGORI;1;MGLD 0B, JUMP 1000;Space=F1,Return=F1,pad:a=F1,pad:b=F1;Left:Left,Right:Right,Fire:F1,Esc:Escape;Categoric (M. Urda): sipky vlevo/vpravo, F1 nebo Space = strelba, libovolna klavesa start;PR;Strielacky
+COBRA;1;MGLD 05, JUMP 5B00;Left=End,Right=PageDown,Up=A,Down=Left Shift,E=A,Z=Left Shift,H=1,I=2,Keypad +=3,Return=Keypad 5;Left:Left,Right:Right,Up:Up,Down:Down,1:1,2:2,3:3,Space:Space,Stop:Keypad 5,Esc:Escape;mezernik hra, 1 2 3 rychlost, sipky vlevo/vpravo, A nahoru, Shift dolu, Num 5 stop. Start: 1, vlevo a HNED dolu (uzka kapsa);P;Strielacky
+COSMIC;2;ROM basic2.rmm, FONT, TYPE LOAD 1, TYPE RUN;Left=F10,Right=F12,Space=F11,pad:a=F11;Left:F10,Right:F12,K10:F11,Esc:Escape;pohyb: sipky vlevo/vpravo, mezernik = akce, Enter na zacatku;P;Plosinovky
+CROSFIRE;1;MGLD 00, JUMP 0000, POKE 39A4 01;Up=i,Down=k,Left=j,Right=l,E=i,Z=k,pad:y=r,pad:a=d,pad:x=s,pad:b=f;Up:i,Down:k,Left:j,Right:l,Shoot up:r,Shoot down:d,Shoot left:s,Shoot right:f,Esc:Escape;Crossfire: I K J L pohyb (sipky), R D S F strelba nahoru/dolu/vlevo/vpravo, libovolna klavesa start;P;Strielacky/CROSSFIRE
+CROSSI;1;MGLD 00, JUMP 0000, POKE 39A4 01;Up=i,Down=k,Left=j,Right=l,E=i,Z=k,pad:y=r,pad:a=d,pad:x=s,pad:b=f,pad:start=g;Up:i,Down:k,Left:j,Right:l,Shoot up:r,Shoot down:d,Shoot left:s,Shoot right:f,Start:g,Esc:Escape;menu: M ovladani (8 klaves, nastavitelne), S rychlost, G hra, hra I K J L pohyb (sipky), R D S F strelba;P;Strielacky/CROSSFIRE
+DOMCEKY;2;MGLD 00, JUMP 0000;Left=F1,Down=F2,Up=F3,Right=F4,pad:left=F1,pad:down=F2,pad:up=F3,pad:right=F4,pad:a=Space,pad:b=F5,pad:start=Return,pad:back=F12,pad:ls=Keypad +,pad:rs=Keypad +;Left:Left,Right:Right,Up:Up,Down:Down,Enter:Return,Level 1:F2,Level 2:F3,Level 3:F4,Level 4:F5,Menu:F12,Info:Keypad +,Esc:Escape;sipky, mezera start, Enter potvrdit, F12 menu, F2-F5 uroven, Num+ (RCL) info;P;Pro nejmensi
+ELKA;2;ROM basic2.rmm, FONT, TYPE LOAD 0, TYPE RUN;;;F1 ano, F2 ne (K0, K1), tahy se zadavaji z klavesnice, Enter;;Logicke hry
+ERB;2;ROM basic2.rmm, FONT, TYPE LOAD 1, TYPE RUN;Left=F10,Right=F12,E=F8,Z=F11,Up=F8,Down=F11,Space=F1;Left:F10,Right:F12,Up:F8,Down:F11,K0:F1,Esc:Escape;sipky vlevo/vpravo, hore = skok, dolu jen na urcitych mistech, mezernik (F1) drzet = sila, znovu = hod, Enter po konci hry;P;Plosinovky
+FARAON;2;ROM basic2.rmm, FONT, TYPE LOAD 3, TYPE RUN;;;P vpravo, L vlevo, H nahoru, D dolu, Enter, odpovedi A/N, jmeno z klavesnice;;Textove adventury
+FERLAJT;1;MGLD 13;Space=Return;Enter:Return,Esc:Escape;hudebni demo, staci Enter;PR;Dema
+FLAPPY;1;MGLD 03;Up=E,Down=Z;E up:e,Y down:z,Left:Left,Right:Right,Space:Space,Enter:Return,H:h,I:i,Shift:Left Shift,RCL:Keypad +,Stop:Left Ctrl,F1:F1,Esc:Escape;E/Y nahoru/dolu, Space = hod, F1 = konec, Stop (Ctrl) = reset, kody jen klavesnici;P;Logicke hry/FLAPPY
+FRED;2;MGLD 03;Up=E,Down=Z,pad:start=Left Ctrl,pad:y=S,pad:b=C;E up:e,Y down:z,Left:Left,Right:Right,Space:Space,H:h,RCL:Keypad +,Stop:Left Ctrl,S:s,C:c,Esc:Escape;H start hry, RCL rychlost ptaku, sipky vlevo/vpravo, E/Y nebo sipky nahoru/dolu, Space start, Ctrl = STOP (pauza), potom S znovu / C pokracovat;P;Plosinovky/FRED
+FRED-4;1;MGLD 03;Up=E,Down=Z,pad:start=Left Ctrl,pad:y=S,pad:b=C;E up:e,Y down:z,Left:Left,Right:Right,Space:Space,H:h,RCL:Keypad +,Stop:Left Ctrl,S:s,C:c,Esc:Escape;H start hry, RCL rychlost ptaku, sipky vlevo/vpravo, E/Y nebo sipky nahoru/dolu, Space start, Ctrl = STOP (pauza), potom S znovu / C pokracovat (verze +4 pro oba typy PMD, VBG software 1988);P;Plosinovky/FRED
+GALAXIA;1;MGLD 00;;Space:Space,M:m,T:t,Z:y,S:s,Enter:Return,Backspace:Backspace,Esc:Escape;Space start, M/T/Z/S vyber, Enter potvrzeni, Backspace maze;;Strielacky
+GARDNER;2;ROM basic2.rmm, FONT, TYPE LOAD 44, TYPE RUN;;;pismena radu a smeru z klavesnice, libovolna klavesa pokracuje;;Logicke hry
+GLUTTON;1;MGLD 00;Up=E,Down=Z,Space=Return;E up:e,Y down:z,Left:Left,Right:Right,Enter:Return,Esc:Escape;Enter start, sipky vlevo/vpravo, E/Y (pad a TV: smerovy kriz, OK = Enter);PR;Arkady
+GONIO;2;ROM basic2.rmm, FONT, TYPE LOAD 34, TYPE RUN;;;ukazka SIN a COS: bez ovladani;;Naucne
+HLIPA;1;MGLD 00;;H:h,Stop:Left Ctrl,Esc:Escape;H start, Stop (Ctrl) = konec, ovladani nastavitelne (4 diagonaly a zvuk);;Arkady
+HORAC;2;MGLD 00;Left=I,Right=P,Up=E,Down=Z,Return=N;E up:e,Y down:z,I left:i,P right:p,N jump:n,Space:Space,Esc:Escape;sipky = pohyb (E/Y/I/P), N = skok (podrzet), Space = start po uvodnej obrazovke;P;Plosinovky/HORACE
+INVADERS;1;MGLD 00, JUMP 0100, BEEPSLOW;Left Shift=End,Keypad +=PageDown,E=0,Z=1,H=2,I=3,Return=Space,Up=0,Down=1;Left:Left,Right:Right,Fast left:End,Fast right:PageDown,Fire:Space,0:0,1:1,2:2,3:3,Esc:Escape;sipky, End/PgDn rychle, Space (na dalkovem OK) strelba, 0-3 obtiznost, TV: jen obtiznost 0 (nahoru) a 1 (dolu);PR;Strielacky
+JASON;2;MGLD 00;Return=Space;Left:Left,Right:Right,Space:Space,Esc:Escape;mezera = menu/potvrdit, sipky vlevo/vpravo pohyb (text se nepise);PR;Textove adventury
+JERRY;1;MGLD 00, JUMP 1100;Up=E,Down=Z;Left:Left,Right:Right,E up:e,Y down:z,Space:Space,Esc:Escape;Jerry (VBG Software, vsechny modely): titulka Space, potom volba obtiznosti a hra, sipky vlevo a vpravo, E nahoru, Y dolu;P;Arkady
+JOE1;2;ROM basic2.rmm, FONT, TYPE LOAD 1, TYPE RUN;Left=F10,Right=F12,Space=F11,pad:a=F11,pad:start=F12;Left:F10,Right:F12,K10:F11,Start:F12,Esc:Escape;sipky vlevo/vpravo, mezernik = skok, hru spustite podrzenim sipky vpravo (na pade Start, tez podrzet), stret se zahradnikem = hra zacne znovu od zacatku;P;Plosinovky
+KANKAN;1;MGLD 00, JUMP 0000;;;demo, bez ovladani;PR;Dema
+KAREL;1;MGLD 00, JUMP 0000;;;prikazy z klavesnice (zadavani prikazu);;Programovani/KAREL
+KAREL-2R;1;MGLD 00, JUMP 0000;;;2D Karel (T. Bartovsky): prikazy z klavesnice, vzdy jedno slovo a Enter;;Programovani/KAREL
+KAREL2D;2;ROM basic2.rmm, FONT, TYPE LOAD 22, TYPE RUN;;;2D Karel v Basicu: prikazy z klavesnice, vzdy jedno slovo a Enter;;Programovani/KAREL
+KAREL3D;1;MGLD 00, JUMP 0000;;;prikazy z klavesnice (zadavani prikazu);;Programovani/KAREL3D
+KAREL3D0;1;MGLD 00, JUMP 0000;;;3D Karel v0.0 (M. Vittek): prikazy z klavesnice;;Programovani/KAREL3D
+KAREL3D2;1;MGLD 00, JUMP 0000;;;3D Karel v2.0 (M. Vittek): prikazy z klavesnice;;Programovani/KAREL3D
+KON;2;ROM basic2.rmm, FONT, TYPE LOAD 4, TYPE RUN;;;souradnice tahu z klavesnice, odpoved ANO nebo NE;;Deskove hry
+KRES;2;ROM basic2.rmm, FONT, TYPE LOAD 1, TYPE RUN;;;kresleni: F1-F12 (K0-K11) posouvaji pero (F2 nahoru, F8 dolu, F4 vlevo, F6 vpravo, F1 F3 F7 F9 sikmo, F5 F10 F11 F12 rychle);;Programy/Grafika
+MPY85;1;MGLD 00, JUMP 0100;;;MPY85 = podmnozina Pythonu v assembleru 8080 (REPL): print, if/elif/else, while, for x in range, def/return vcetne rekurze, retezce, input, len, str, int, chr, ord, abs, peek, poke, and/or/not, += atd, cela cisla 16 bit a / je celociselne deleni, pismena se prevadeji na velka, Enter potvrzuje, Backspace nebo sipka vlevo maze, viceradkovy blok (za dvojteckou) ukoncete prazdnym radkem, Shift+8 a Shift+9 jsou zavorky, Shift+0 minus, Shift+strednik plus, Shift+apostrof hvezdicka, Shift+podtrzitko rovna se;;Programovani
+VEGRAP3X;1;MGLD 00, JUMP 0000;;;graficky editor (verze VEGRAP3X): v hornim radku je nabidka MENU 1 (PEN, PLOT, LUPA, WIND, CLS, RCL) odpovidajici funkcnim klavesam F1 az F12 (K0-K11);;Programy/Grafika
+VGRAPF;1;MGLD 00, JUMP 0000;;;graficky editor (verze VGRAPF): v hornim radku je nabidka MENU 1 (PEN, PLOT, LUPA, WIND, CLS, RCL) odpovidajici funkcnim klavesam F1 az F12 (K0-K11);;Programy/Grafika
+GRAFIKA;1;MGLD 00;;;GRAFIKA: kresleni (DEL nahoru, END dolu, sipky vlevo a vpravo, CLR a INS sikmo), M mazani, J jemny posun, G vymazani obrazovky, L nahrani obrazku z pasky, Z zapis, I napoveda;;Programy/Grafika
+TESTLOG;2;ROM basic2.rmm, FONT, TYPE LOAD 0, TYPE RUN;;;test logickeho mysleni (BASIC-G): asi 20 otazek, odpovedi z klavesnice;;Naucne
+GREDIT;1;MGLD 01, JUMP 0000;;;graficky editor GREDIT, ovladani podle nabidky na obrazovce;;Programy/Grafika
+IPOWORD;1;MGLD 00;;;textovy procesor IPOWORD (IPOSOFT), ovladani podle nabidky na obrazovce;;Programy/Texty
+TEXTEDIT;1;MGLD 00, JUMP 0000;;;textovy editor TEXTEDIT, ovladani podle nabidky na obrazovce;;Programy/Texty
+DDT;1;MGLD 00, JUMP 6000;;;DDT: ladici program (monitor a disassembler) od adresy 6000, ovladani podle nabidky na obrazovce;;Programovani
+MRS;1;MGLD 00, JUMP 6000;;;MRS: assembler, monitor a debugger (menu ASSEMBLER-MONITOR-DEBUGGER-QUIT), ovladani podle nabidky na obrazovce;;Programovani
+SYSTEL;1;MGLD 00;;;SYSTEL (Elsoft, Kosice): system pro strojovy kod procesoru 8080, ovladani podle nabidky na obrazovce;;Programovani
+DAT-PMD;2;MGLD 00, JUMP 0000, TAPESIGNAL, TAPESAVE;;;databanka programu Dat PMD pro PMD 85-2, ovladani podle nabidky na obrazovce;;Programy/Databaza
+ELEKTRO;2;MGLD 00, JUMP 0000;;;ELEKTRO (Ceres Soft): program s obrazky a vykladem, ovladani podle nabidky na obrazovce;;Naucne
+FLARE+;2;MGLD 00, JUMP 5000;;;textovy editor Flare+, ovladani podle nabidky na obrazovce;;Programy/Texty
+GRED;2;MGLD 00;;;graficky editor GRED pro PMD 85-2 a 2A (S. Kneifl a K. Suhajda), ovladani podle nabidky na obrazovce;;Programy/Grafika
+GREP;2;MGLD 00;;;graficky editor GREP2 (K. Suhajda), ovladani podle nabidky na obrazovce;;Programy/Grafika
+KARTOTEK;2;MGLD 00, JUMP 0030;;;kartoteka KARTOTEKA, ovladani podle nabidky na obrazovce;;Programy/Databaza
+MUSICA;2;MGLD 00, JUMP 7077;;;hudebni editor MUSICA (K. Suhajda, verze pro PMD 85-2, Ceres Soft 1988): I = instrukce, S = spusteni programu, ovladani podle nabidky na obrazovce;;Programy/Hudba
+DAM+2;2;MGLD 00;;;DAM+2: univerzalni monitor a assembler (K. Suhajda, 1988), ovladani podle nabidky na obrazovce;;Programovani/DAM
+DAM+9000;2;MGLD 00, JUMP 9000;;;DAM+2 pro adresu 9000, ovladani podle nabidky na obrazovce;;Programovani/DAM
+VMON;2;MGLD 00, JUMP E900;;;VMON 2.1: monitor a debugger (Ceres Soft), ovladani podle nabidky na obrazovce;;Programovani/VMON
+VMON9000;2;MGLD 00, JUMP 9000;;;VMON 2.2 od adresy 9000 (Ceres Soft), ovladani podle nabidky na obrazovce;;Programovani/VMON
+KURA;1;MGLD 00, JUMP 0000;Space=F1,Return=F2,H=F8,I=F9,Left Shift=F12;Down left:F1,Down right:F2,Up left:F8,Up right:F9,New game:F12,Esc:Escape;F1 vlevo dole, F2 vpravo dole, F8 vlevo nahoru, F9 vpravo nahoru, F12 nova hra;P;Arkady
+LAVICKA;2;ROM basic2.rmm, FONT, TYPE LOAD 0, TYPE RUN;Left=F1,Down=F2,Right=F9,Up=F10,E=F10,Z=F2,pad:x=n,pad:y=0;Left up:F1,Left down:F2,Right down:F9,Right up:F10,Esc:Escape;uvod: Hrali ste uz? N a Enter, rekord 0 a Enter, potom sipky = skoky pres jamy (F1 vlevo nahoru, F2 vlevo dolu, F9 vpravo dolu, F10 vpravo nahoru);P;Logicke hry
+LISSAJ;2;ROM basic2.rmm, FONT, TYPE LOAD 9, TYPE RUN;;;ukazka: bezi sama;;Naucne
+MANIC+;1;MGLD 02;Space=Left Shift,Up=@Left Shift,Down=A;Left:Left,Right:Right,Jump:Left Shift,Jump left:Left Shift&Left,Jump right:Left Shift&Right,Enter:Return,S:s,F1:F1,Esc:Escape;sipky, skok: Shift, Space nebo sipka nahoru (skace ve smeru chuze), OK = Enter (start, konec jmena), sipka dolu = A (jmeno do tabulky), S, F1;PR;Plosinovky/MANIC
+MANIC+2;2;MGLD 01;Space=Left Shift,Up=@Left Shift,Down=A;Left:Left,Right:Right,Jump:Left Shift,Jump left:Left Shift&Left,Jump right:Left Shift&Right,Enter:Return,S:s,F1:F1,Esc:Escape;sipky, skok: Shift, Space nebo sipka nahoru (skace ve smeru chuze), OK = Enter (start, konec jmena), sipka dolu = A (jmeno do tabulky), S, F1;PR;Plosinovky/MANIC
+MANIC-1;1;MGLD 00;Space=Left Shift,Up=@Left Shift,Down=A;Left:Left,Right:Right,Jump:Left Shift,Jump left:Left Shift&Left,Jump right:Left Shift&Right,Enter:Return,S:s,F1:F1,Esc:Escape;sipky, skok: Shift, Space nebo sipka nahoru (skace ve smeru chuze), OK = Enter (start, konec jmena), sipka dolu = A (jmeno do tabulky), S, F1;PR;Plosinovky/MANIC
+MANIC-2;2;MGLD 03;Space=Left Shift,Up=@Left Shift,Down=A;Left:Left,Right:Right,Jump:Left Shift,Jump left:Left Shift&Left,Jump right:Left Shift&Right,Enter:Return,H:h,S:s,F1:F1,Esc:Escape;H hra, sipky, skok: Shift, Space nebo sipka nahoru (skace ve smeru chuze), OK = Enter (start, konec jmena), sipka dolu = A (jmeno do tabulky), S, F1;PR;Plosinovky/MANIC
+MATODEMO;2;ROM basic2.rmm, FONT, TYPE LOAD 55, TYPE RUN;;;ukazka pocitace MATO: bez ovladani;PR;Dema
+MESIAC;2;ROM basic2.rmm, FONT, TYPE LOAD 23, TYPE RUN;;;mezernik pokracuje;;Naucne
+MESTO;1;MGLD 00;;;HESLO: konvalinka (textova hra);;Textove adventury
+BKP;1;MGLD 0E;;;Bratrstvo kocici pracky (Petr K. a Libor L.A., 2023), textova hra v cestine: B barva (Mono, RGBM, Video, ACE), Enter = start, prikazy z klavesnice: SEVER JIH ZAPAD VYCHOD NAHORU DOLU DOVNITR VEN, PROZKOUMEJ SEBER POLOZ POUZIJ OTEVRI DEJ OSLOV, I inventura, SKORE SLOVNIK POMOC, RS RL ulozeni do RAM, K konec;;Textove adventury
+MICRHYTM;1;MGLD 05;;Left:Left,Right:Right,Enter:Return,1:1,2:2,P:p,S:s,Esc:Escape;Micro Rhythm (M. Urda): P = hra na bubny, S = ulozit, pak sipky vlevo/vpravo a Enter (PATERNS EDIT PLAY TEMPO LOAD), v podmenu 1 a 2;;Programy/Hudba
+MINY;1;MGLD 0C;Up=End,E=End,Space=Up,H=PageUp,I=F2;Left:Left,Right:Right,Up:End,Down:Down,Open:Up,Flag:PageUp,Restart:F2,Start:Return,Esc:Escape;Miny (hledani min, Libor L.A. 2021, jen model 1 pro tento zavadec): menu L obtiznost, C barvy, M mys (602 neni), Enter start, I info, hra: sipky vlevo vpravo dolu, nahoru = sipka nahoru, Space otevre policko, H oznaci (CLR), F2 restart, Esc zpet do menu;P;Logicke hry
+VLAK;1;MGLD 00;Up=Q,Down=A,Left=O,Right=P,E=Q,Z=A;Left:O,Right:P,Up:Q,Down:A,Password:F4,Esc:Escape;Vlak (Miroslav Nemecek 1993, port Libor L.A. 2025, jen model 1 pro tento zavadec): na titulce J joystick, Z zvuk, C barvy, libovolna klavesa start, hra QAOP, F4 heslo, Esc zpet na titulku;P;Arkady
+MISSION;1;MGLD 06;pad:y=g;;Super Mission (M. Urda): G hra, R nahravani;P;Arkady
+MRAVEC;2;ROM basic2.rmm, FONT, TYPE LOAD 34, TYPE RUN;;;jednoduchy logicky jazyk Mravec: prikazy z klavesnice;;Programovani/MRAVEC
+MTRON-1;1;MGLD 00, JOYONLY, KEYHOLD 350;pad:up=Up,pad:down=Down,pad:start=3,pad:y=2,pad:lb=1,pad:rb=Left Ctrl,pad:x=a,pad:lt=Left Shift;Left:Left,Right:Right,Up:Up,Down:Down,Fire:Space,1:1,2:2,3:3,4:4,A:a,Enter:Return,Stop:Left Ctrl,Esc:Escape;menu: 1 rotacni ovladani, 2 prime ovladani, 3 start, 4 demo (v 3. dile trenink), hra: sipky a mezernik (strelba), Ctrl = STOP (pauza), Shift+Ctrl = konec hry, zadani inicialu: pismeno A;PR;Plosinovky/MTRON
+MTRON-2;1;MGLD 00, JOYONLY, KEYHOLD 350;pad:up=Up,pad:down=Down,pad:start=3,pad:y=2,pad:lb=1,pad:rb=Left Ctrl,pad:x=a,pad:lt=Left Shift;Left:Left,Right:Right,Up:Up,Down:Down,Fire:Space,1:1,2:2,3:3,4:4,A:a,Enter:Return,Stop:Left Ctrl,Esc:Escape;menu: 1 rotacni ovladani, 2 prime ovladani, 3 start, 4 demo (v 3. dile trenink), hra: sipky a mezernik (strelba), Ctrl = STOP (pauza), Shift+Ctrl = konec hry, zadani inicialu: pismeno A;PR;Plosinovky/MTRON
+MTRON-3;1;MGLD 00, JOYONLY, KEYHOLD 350;pad:up=Up,pad:down=Down,pad:start=3,pad:y=2,pad:lb=1,pad:rb=Left Ctrl,pad:x=a,pad:lt=Left Shift;Left:Left,Right:Right,Up:Up,Down:Down,Fire:Space,1:1,2:2,3:3,4:4,A:a,Enter:Return,Stop:Left Ctrl,Esc:Escape;menu: 1 rotacni ovladani, 2 prime ovladani, 3 start, 4 demo (v 3. dile trenink), hra: sipky a mezernik (strelba), Ctrl = STOP (pauza), Shift+Ctrl = konec hry, zadani inicialu: pismeno A;PR;Plosinovky/MTRON
+MUR;1;MGLD 00, JUMP 0000;Left=F1,Right=F2,Down=F7,Up=F8,E=F8,Z=F7,Return=F11,H=F3,I=F4;Left:F1,Right:F2,Down:F7,Up:F8,Level 2:F3,Level 3:F4,New game:F11,Esc:Escape;F1 vlevo, F2 vpravo, F7 dole, F8 nahoru, F1-F4 obtiznost, F11 nova hra (OK);PR;Arkady
+MUZIKANT;2;ROM basic2.rmm, FONT, TYPE LOAD 19, TYPE RUN;;;menu cislem 1-6 a Enter, tony F2-F11 (K1-K10), mezernik potvrdi;;Programy/Hudba
+MYTH1;2;ROM basic2.rmm, FONT, TYPE LOAD 1, TYPE RUN;Left=F10,Right=F12,E=F8,Z=F11,Up=F8,Down=F11,Space=F1,Left Shift=F2;Left:F10,Right:F12,Up:F8,Down:F11,K0:F1,K1:F2,Esc:Escape;pohyb: sipky, F1 a F2 akce;P;Plosinovky/MYTH
+MYTH2;2;ROM basic2.rmm, FONT, TYPE LOAD 1, TYPE RUN;Left=F10,Right=F12,E=F8,Z=F11,Up=F8,Down=F11,Space=F1,Left Shift=F2;Left:F10,Right:F12,Up:F8,Down:F11,K0:F1,K1:F2,Esc:Escape;pohyb: sipky, F1 a F2 akce;P;Plosinovky/MYTH
+MYTH3;2;ROM basic2.rmm, FONT, TYPE LOAD 1, TYPE RUN;Left=F10,Right=F12,E=F8,Z=F11,Up=F8,Down=F11,Space=F1,Left Shift=F2;Left:F10,Right:F12,Up:F8,Down:F11,K0:F1,K1:F2,Esc:Escape;pohyb: sipky, F1 a F2 akce;P;Plosinovky/MYTH
+NINJA;2;ROM basic2.rmm, FONT, TYPE LOAD 1, TYPE RUN;Left=F10,Right=F12,E=F8,Z=F11,Up=F8,Down=F11,Space=F1,Left Shift=F2;Left:F10,Right:F12,Up:F8,Down:F11,K0:F1,K1:F2,Esc:Escape;sipky, F1 a F2 utok;P;Plosinovky
+ON-DUCH4;1;MGLD 00;Left=End,Right=PageDown,Up=W,Down=Z,Return=S,Space=S,pad:up=w,pad:down=z,pad:left=End,pad:right=PageDown,pad:a=s,pad:start=s,pad:y=e,pad:lb=n,pad:rb=r;Left:End,Right:PageDown,Up:W,Down:Z,S:S,E:E,N:N,H:H,R:R,Esc:Escape;sipky vlevo/vpravo/nahoru/dolu, S nebo Space start, obtiznost E/N/H, R rekord;P;Plosinovky/PAMPUCH
+OSTROV;2;ROM basic2.rmm, FONT, TYPE LOAD 1, TYPE RUN;Left=F10,Right=F12,E=F8,Z=F11,Up=F8,Down=F11,Space=F1,Left Shift=F2;Left:F10,Right:F12,Up:F8,Down:F11,K0:F1,K1:F2,Esc:Escape;pohyb: sipky, F1 lano, F2 prak;P;Plosinovky
+PAMPUCH;1;MGLD 01;Left=End,Right=PageDown,Up=W,Down=Z,Return=S,Space=S,pad:up=w,pad:down=z,pad:left=End,pad:right=PageDown,pad:a=s,pad:start=s;Left:End,Right:PageDown,Up:W,Down:Z,H:h,S:s,Esc:Escape;H hrat, S nebo Space start, sipky;P;Plosinovky/PAMPUCH
+PAMPUCHX;1;MGLD 00;Up=W,Down=Z,Return=S,Space=S,pad:up=w,pad:down=z,pad:a=s,pad:start=s;Left:Left,Right:Right,Up:W,Down:Z,H:h,S:s,Esc:Escape;Pampuch a duch (255 zivotu): H hrat, K kopirovat, S start, sipky;P;Plosinovky/PAMPUCH
+PANGO;1;MGLD 00;Left=o,Right=p,Up=e,Down=d,Z=d,pad:y=g;Left:Left,Right:Right,Up:Up,Down:Down,Start:g,Esc:Escape;G hra, Enter po uvodnej strane, S ulozit, pohyb sipkami (O P E D), Keypad + (RCL) pauza, Space pokracovat;P;Arkady
+PAVUCI;2;ROM basic2.rmm, FONT, TYPE LOAD 40, TYPE RUN;Left=I,Right=P,Up=E,Down=Z,Return=N;E up:e,Y down:z,I left:i,P right:p,N jump:n,Esc:Escape;sipky = pohyb (E/Y/I/P), N = skok (podrzet), Space = start po uvodnej obrazovke;P;Plosinovky/HORACE
+PENETR;2;MGLD 03;Up=E,Down=Z,pad:x=F1,pad:y=Home;Up:E,Down:Z,Brake:Left,Fire:Right,Bomb:Space,Land:Home,Training:F1,Esc:Escape;E nahoru, Y dolu, sipka vpravo strelba, vlevo brzdeni, Space bomba (a start hry), Home pristani, F1 trenink;P;Strielacky
+PEXESO;2;MGLD 00;pad:x=2;;;P;Deskove hry/PEXESO
+PEXESO-B;2;ROM basic2.rmm, FONT, TYPE LOAD 30, TYPE RUN;;;Enter start, cisla radku a sloupce karet z klavesnice;;Deskove hry/PEXESO
+PISQORKY;2;MGLD 00;;;zadani jmena;;Deskove hry|2 hraci
+POKLAD;2;ROM basic2.rmm, FONT, TYPE LOAD 1, TYPE RUN;Left=F10,Right=F12,E=F8,Z=F11,Up=F8,Down=F11,Space=F1,Left Shift=F2;Left:F10,Right:F12,Up:F8,Down:F11,K0:F1,K1:F2,Esc:Escape;pohyb: sipky, F1 akce;P;Plosinovky
+PODRAZ;2;ROM basic2.rmm, FONT, TYPE LOAD 0, TYPE RUN;;;Podraz (textova hra v BASICu z disket Zbrojovacek, ne presna kopie Podraz 3): po uvodu Z zavolat telefonem, S precist zpravu, Shift+P polozi telefon, odpovedi a prikazy z klavesnice, Enter;;Textove adventury
+POSTARIK;2;MGLD 00;Left=F1,Down=F2,Up=F3,pad:left=F1,pad:down=F2,pad:up=F3,pad:a=Space,pad:b=F5,pad:start=Return,pad:back=F12,pad:ls=Keypad +,pad:rs=Keypad +;Left:Left,Right:Right,Up:Up,Down:Down,Enter:Return,Level 1:F2,Level 2:F3,Level 3:F4,Level 4:F5,Menu:F12,Info:Keypad +,Esc:Escape;sipky, mezera start, Enter potvrdit, F12 menu, F2-F5 uroven, Num+ (RCL) info;P;Pro nejmensi
+PUZZLE;1;MGLD 00, JUMP 0000;Left=F1,Down=F2,Up=F3,Right=F4,E=F3,Z=F2,H=F6,Space=F6,Return=F12;Left:F1,Down:F2,Up:F3,Right:F4,Shuffle:F6,Again:F12,Esc:Escape;na zacatku F1 = tvar, F2 = pivo, potom sipky posouvaji volne pole (F1-F4), F6 michat, F12 znovu (OK);PR;Deskove hry
+RESCUER;1;MGLD 01;Left=End,Right=PageDown,Space=Left Shift,pad:left=End,pad:right=PageDown,pad:a=Left Shift,pad:x=a,pad:start=g;Left:End,Right:PageDown,Jump:Left Shift,Jump forward:a,G:g,S:s,Esc:Escape;Rescuer Willy (M. Urda): G hra, S ulozit, sipky vlevo/vpravo, Space skok na miste, A skok dopredu;P;Plosinovky
+REVERZ;2;ROM basic2.rmm, FONT, TYPE LOAD 0, TYPE RUN;;;uroven 0-3, tahy souradnicemi z klavesnice, odpovedi A/N;;Deskove hry/REVERZ
+REVERZ-MC;2;MGLD 00, JUMP 0000;;;Reverz alias Othello (strojovy kod, SEN Software): libovolna klavesa start;;Deskove hry/REVERZ
+REZ;2;ROM basic2.rmm, FONT, TYPE LOAD 0, TYPE RUN;;;ukazka: Enter pokracuje;;Naucne
+ROBINSON;2;ROM basic2.rmm, FONT, TYPE LOAD 1, TYPE RUN;;;libovolna klavesa start, uhel vystrelu cislem a Enter;;Strielacky
+ROBOTIK;2;MGLD 00, JUMP 0000;Left=F1,Down=F2,Up=F3,Right=F4,pad:left=F1,pad:down=F2,pad:up=F3,pad:right=F4,pad:a=Space,pad:b=F5,pad:start=Return,pad:back=F12,pad:ls=Keypad +,pad:rs=Keypad +,pad:x=F6;Left:Left,Right:Right,Up:Up,Down:Down,Enter:Return,Level 1:F2,Level 2:F3,Level 3:F4,Run:F6,Menu:F12,Info:Keypad +,Esc:Escape;sipky, mezera start, Enter potvrdit, F6 spustit program, F12 menu, F2-F4 uroven, Num+ (RCL) info;P;Pro nejmensi
+SABOTER;2;MGLD 03;Up=E,Down=Z,H=/,I=0;Left:Left,Right:Right,Up:E,Down:Z,Slash:/,Return:Return,Start:0,Stop:Left Ctrl,Esc:Escape;vlevo/vpravo sipky, nahoru E, dolu Y, / a Enter (sbirani/hod), menu: Enter, 0 = start hry, Ctrl = STOP, ovladani meni menu 3;;Plosinovky
+SACH;1;MGLD 00, JUMP 0000;;;;;Deskove hry
+SASKO;2;MGLD 00;Left=F1,Down=F2,Up=F3,Right=F4,pad:left=F1,pad:down=F2,pad:up=F3,pad:right=F4,pad:a=Space,pad:b=F5,pad:start=Return,pad:back=F12,pad:ls=Keypad +,pad:rs=Keypad +,pad:x=F6;Left:Left,Right:Right,Up:Up,Down:Down,Enter:Return,Level 1:F2,Level 2:F3,Level 3:F4,Level 4:F5,Level 5:F6,Place:F6,Menu:F12,Info:Keypad +,Esc:Escape;sipky, mezera start, Enter potvrdit, F6 polozit karticku, F12 menu, F2-F6 uroven, Num+ (RCL) info;P;Pro nejmensi
+SP-DEMIS;1;MGLD 00;pad:up=Up,pad:down=Down,pad:a=e,pad:b=n,pad:x=h,pad:y=s,pad:lb=i,pad:rb=l,pad:lt=Left Ctrl;Left:Left,Right:Right,Up:Up,Down:Down,I:i,E:e,N:n,H:h,S:s,L:l,Stop:Left Ctrl,Esc:Escape;menu: I navod, E/N/H/S hra (easy/normal/hard/super), L tabulka skore, pohyb sipky, Ctrl = ukonceni hry, po hre zadani jmena;P;Plosinovky
+SPACE-RA;1;MGLD 00;Return=s,Space=s,Up=a,pad:a=s,pad:b=s,pad:start=a;Left:Left,Right:Right,Start:a,Fire:s,Esc:Escape;A hra, S nebo Space strelba, sipky vlevo/vpravo, F1 ulozit;PR;Strielacky
+SPINDIZZY;2A;MGLD 00;Up=Q,Down=A,Left=O,Right=P,Return=Space,pad:up=q,pad:down=a,pad:x=n,pad:y=m,pad:lb=s,pad:rb=h,pad:b=e;Up:Q,Down:A,Left:O,Right:P,Fire:Space,Freeze:N,Map:m,Pause:t,Score:s,Shape:c,K0:F1,K1:F2,K2:F3,K3:F4,Esc:Escape;Spindizzy: sipky, Space = start a zrychleni, N brzda, T pauza, M mapa, S skore (obtiznost, save, load), C tvar kulicky, F1-F4 otoceni pohledu, R zmena klaves, H napoveda;P;Plosinovky
+HIGHENC;2A;MGLD 00;Left=O,Right=P,Up=Q,Down=A,E=Q,Z=A,I=5,Return=Space;Left:O,Right:P,Fast:Q,Slow:A,Fire:Space,Hold:H,Start:5,Info:3,Esc:Escape;Highway Encounter (Vortex Software 1985, port RM-TEAM 2016, jen PMD 85-2A a 3): v menu 5 = start, 1 klavesnice, 2 joystick, 3 informace, 4 ukazka, O vlevo, P vpravo, Q rychle, A pomalu, Space palba, H drzet, T a C konec hry;P;Strielacky
+KUBANOID;1;MGLD 00;Left=O,Right=P,Up=Q,Down=A,E=Q,Z=A,I=S,Return=Space;Left:O,Right:P,Rotate up:Q,Rotate down:A,Drop:Space,Start:S,Esc:Escape;Kubanoid (Stardust 2025, port RM-TEAM a X-Agon 2026, logicka hra): menu S start, K klavesnice, J joystick, D definice klaves, F barvy, T terc, H hudba (MIF 85 neni), hra O vlevo, P vpravo, Q a A otaceni kostek, Space rychly pad;P;Logicke hry
+STRIPPED;1;MGLD 03;Z=D,Down=D,Up=E,Return=Space,pad:y=g,pad:x=2;Up:e,Down:d,Fire:Space,1:1,2:2,3:3,4:4,Esc:Escape;E hore, D dole, Space strelba, menu cisly 1 ovladani, 2 start hry, 4 konec, 5 smazat rekord (po G chvili pocka na titulce);P;Strielacky
+T.MRAVEC;2;ROM basic2.rmm, FONT, TYPE LOAD 52, TYPE RUN;;;Toci-Mravec: velikost desky 4 az 8 (cislo), potom prikazy z klavesnice;;Programovani/MRAVEC
+TANK;1;MGLD 00, JUMP 2000;;;;;2 hraci
+TANKY;2;ROM basic2.rmm, FONT, TYPE LOAD 53, TYPE RUN;E=F2,Z=F1,Up=F2,Down=F1,Return=F4,Space=F4;Down:F1,Up:F2,Fire:F4,Esc:Escape;F1 dolu, F2 nahoru, F4 palba (K0, K1, K3), pak libovolna klavesa;PR;2 hraci
+TAVA;2;ROM basic2.rmm, FONT, TYPE LOAD 5, TYPE RUN;;;text hra: F1 ano, F2 ne (instrukce), prikazy z klavesnice;;Textove adventury
+TENISS;2;MGLD 00, JUMP 7000;;1:1,2:2,3:3,P1 Q:q,P1 A:a,P1 Z:z,P1 X:x,P2 /:/,P2 .:.,P2 End:End,P2 5:Keypad 5,Esc:Escape;nejdriv 1/2/3, hrac1 Q A Z X, hrac2 / . End Num5;;2 hraci
+TETRIS;2;MGLD 03;pad:x=2,pad:start=0;;;P;Logicke hry
+TINYBASIC;1;MGLD 01, JUMP 0000;;;TINY BASIC 1.0 (Li-Chen Wang 1976, port Libor L.A. 2018, verze 1.01 pro PMD 85-1): cela cisla, prikazy LIST LOAD n NEW RUN SAVE CLS, LOAD 3 az 13 nacte ukazky z pasky (3 napoveda, 4 prime prikazy, 5 PRINT, 6 FOR NEXT, 7 IF, 8 GOSUB, 9 pole, 10 INPUT, 11 RND, 12 BOOLEAN, 13 Eratosthenes), Enter potvrzuje, Backspace nebo sipka vlevo maze;;Programovani/TINYBASIC
+TINYBASIC-2;2;MGLD 02, JUMP 0000;;;TINY BASIC 1.0 (Li-Chen Wang 1976, port Libor L.A. 2018, verze 1.02 pro PMD 85-2 a vyssi): cela cisla, prikazy LIST LOAD n NEW RUN SAVE CLS, LOAD 3 az 13 nacte ukazky z pasky (3 napoveda, 4 prime prikazy, 5 PRINT, 6 FOR NEXT, 7 IF, 8 GOSUB, 9 pole, 10 INPUT, 11 RND, 12 BOOLEAN, 13 Eratosthenes), Enter potvrzuje, Backspace nebo sipka vlevo maze;;Programovani/TINYBASIC
+VIDEOSTP;2;ROM basic2.rmm, FONT, TYPE LOAD 11, TYPE RUN;Space=F1,pad:a=F1;;F1 (K0) zastavi kostky, Enter, jmeno z klavesnice;P;Arkady
+VOTRELCI;2;ROM basic2.rmm, FONT, TYPE LOAD 0, TYPE RUN;E=F1,Z=F2,Up=F1,Down=F2,Return=Space,Left=F9,Right=F9,pad:a=F9,pad:b=F9,pad:x=1,pad:y=0,pad:start=Space;Up:Up,Down:Down,Fire:Left,Start:Return,Esc:Escape;F1 zbran nahoru, F2 dolu, F9 vystrel, mezernik start, pri konci 1 nebo 0;P;Strielacky
+WILLY;1;MGLD 00;Left=P,Up=Space,Down=m,Return=Space,pad:up=Space,pad:down=m;Left:Left,Right:Right,Jump:Space,Esc:Escape;sipky vlevo/vpravo, Space nebo sipka nahoru = skok a start;PR;Plosinovky/WILLY
+WURMI;2;ROM basic2.rmm, FONT, TYPE LOAD 7, TYPE RUN;Left=F1,Right=F4,Up=F3,Down=F2,E=F3,Z=F2;Left:F1,Down:F2,Up:F3,Right:F4,Esc:Escape;F1 vlevo, F2 dole, F3 nahoru, F4 vpravo (K0-K3), pak libovolna klavesa;PR;Arkady
+ZABY;1;MGLD 00, JUMP 1500;Return=F5,Space=F5,Up=F10,pad:a=F5,pad:b=F10,pad:start=F5;Jump:F5,Start:F10,Esc:Escape;F10 nebo sipka nahoru = zaba na startovaci caru, pak F5 nebo Space = skok, jmeno do tabulky z klavesnice;PR;Arkady
+ZED;1;MGLD 00, JUMP 1000;Left=Left Shift,Right=V;Left:Left,Right:Right,Shift:Left Shift,Esc:Escape;Shift = vlevo, V = vpravo;PR;Arkady
+ZMRZLINY;2;MGLD 00;Left=F1,Down=F2,Up=F3,Right=F4,pad:left=F1,pad:down=F2,pad:up=F3,pad:right=F4,pad:a=Space,pad:b=F5,pad:start=Return,pad:back=F12,pad:ls=Keypad +,pad:rs=Keypad +,pad:x=F6;Left:Left,Right:Right,Up:Up,Down:Down,Enter:Return,Level 1:F2,Level 2:F3,Level 3:F4,Level 4:F5,Level 5:F6,Change:F6,Menu:F12,Info:Keypad +,Esc:Escape;sipky, mezera start, Enter potvrdit, F6 zmenit ovocie, F12 menu, F2-F6 uroven, Num+ (RCL) info;P;Pro nejmensi
+ZOFKA2;2;ROM basic2.rmm, FONT, TYPE LOAD 10, TYPE RUN;;;korytnacka Zofka (Logo): prikazy z klavesnice, potvrzeni Enter;;Programovani/ZOFKA
+ZOFKA2-STARA;2;ROM basic2.rmm, FONT, TYPE LOAD 12, TYPE RUN;;;starsi verze Zofky: prikazy z klavesnice, potvrzeni Enter;;Programovani/ZOFKA
+ZOFKA2T;2;ROM basic2.rmm, FONT, TYPE LOAD 11, TYPE RUN;;;Zofka s prikazem pro tisk: prikazy z klavesnice, potvrzeni Enter;;Programovani/ZOFKA
+ZOFKA3;2;MGLD 00, JUMP 0003;;;korytnacka Zofka v strojovem kodu (verze 2.2): prikazy z klavesnice, potvrzeni Enter;;Programovani/ZOFKA
+DIZZY;2;MGLD 00, SHIFT, NOBLINK;Space=Left Shift,E=Return,pad:up=Up;Left:Left,Right:Right,Space jump:Space,E action:e,Esc:Escape;Magicland Dizzy (PMD 85-2A/3, cb verze bez hudby): sipky = pohyb, mezernik = skok/start, E = akce/zvednout;P;Plosinovky
+DIKTATOR;2A;MGLD 00, JUMP 0000;;;Diktator (Don Priestley, DK Tronics 1983, preklad Frantisek Fuka, port ZX Spectrum hry pro PMD 85-2A a 3 s ColorACE): uvod trva asi minutu, pak libovolna klavesa, dale klavesnice, ColorACE (barvy) neni emulovan;;Logicke hry
+JETPAC;1;MGLD 01;pad:x=4,pad:y=5;;Jetpac: v menu 3 = klavesnice, 4 = joystick (sipky + mezernik), 5 = start, 7 = nastaveni klaves;P;Plosinovky
+PSSST;1;MGLD 02;pad:x=4,pad:y=5;;Pssst: v menu 3 = klavesnice, 5 = start, 7 = nastaveni klaves;P;Plosinovky
+ARKANOID;1;MGLD 04;Return=Space;Left:Left,Right:Right,Space:Space,Esc:Escape;sipky vlevo/vpravo = palka, Space = start a odpal micku, na tabulce neprepinat J (ovladac);PR;Arkady/ARKANOID
+ARKANOID-S;1;MGLD 04, POKE 355F 00, POKE 3560 00, POKE 3561 00, POKE 357D 00, POKE 357E 00, POKE 357F 00;Return=Space;Left:Left,Right:Right,Space:Space,Esc:Escape;sipky vlevo/vpravo = palka, Space = start a odpal micku, na tabulce neprepinat J (ovladac) (upraveno: palka zrychluje stejne vlevo i vpravo);PR;Arkady/ARKANOID
+TREAISLA;1;MGLD 05;Left=O,Right=P,Up=Q,Down=A,Space=M,Return=S,pad:up=q,pad:down=a;Up:Up,Down:Down,Left:Left,Right:Right,M hod mece/skok:Space,S start:s,H pauza:h,T pokracovat:t,Esc:Escape;S = start, pak M nebo Space (PRESS FIRE), sipky = pohyb, M nebo Space = hod mece/skok, H pauza, T pokracovat, F1 = zvuk;P;Plosinovky
+TRAILBLA;1;MGLD 06;;Left:Left,Right:Right,Up:Up,Down:Down,Start:Return,Esc:Escape;Enter = hra, I informace, B barvy, H hudba, J joystick (jen klavesnice);PR;Arkady
+JSWILLY;1;MGLD 08, JOYONLY;pad:x=3;;Jet Set Willy: v menu 3 = start, 1 = ovladani (jen klavesnice);P;Plosinovky
+FFRUITS;1;MGLD 09;E=Up,Z=Down,Space=Return,pad:x=Return,pad:y=Return,pad:lb=Return,pad:rb=Return;Left:Left,Right:Right,Up:Up,Down:Down,Enter:Return,Esc:Escape;sipky a Enter, Ctrl (STOP) menu, 1-4 nastaveni;PR;Logicke hry
+MAGICIAN;1;MGLD 0A;Left=O,Right=P,Up=Q,Down=A,Space=M,pad:start=1,pad:y=2,pad:x=3,pad:lb=4;Q up:q,A down:a,O left:o,P right:p,M akce:m,1:1,2:2,3:3,4:4,RCL konec hry:Keypad +,Esc:Escape;v menu 1 = start, 2 = obtiznost, 3 = ovladani (QAOPM, JOY-A, JOY-B), 4 = zvuk, hra: Q/A/O/P a M, skok = hore spolu s vlavo nebo vpravo, RCL (Tab nebo Num+) = konec hry, pak M;P;Plosinovky
+FLAPPY2K;1;MGLD 0B;Up=E,Down=Z;E up:e,Y down:z,Left:Left,Right:Right,Space:Space,Enter:Return,G:g,P:p,S:s,Stop:Left Ctrl,Esc:Escape;menu G = hra (vyber sceny: sipky a Space), P = heslo, S = nastaveni, ve hre sipky = pohyb, Space = ohen, Stop (Ctrl) = zpet;P;Logicke hry/FLAPPY
+KASWORD3;1;MGLD 00, JUMP 0000;;;textovy editor KASWORD 3 (nic se neuklada, jen klavesnice);;Programy/Texty
+EVIDENCE;1;MGLD 00, TAPESAVE, TAPEAUTOREWIND;;;EVIDENCE: adresa a datum Enter, jmeno souboru na 8 znaku (ZAJ.CIN a mezera, CLEN.ZAK, PROGRAMY, SEZNAM s mezerou na zacatku i na konci), F11 = velka pismena, ulozeni M S C, jen klavesnice;;Programy/Databaza
+EVIDEDIT;1;MGLD 00, TAPESAVE EVIDENCE;;;EVIDEDIT: nazvy souboru a polozek, nova data pro EVIDENCE (ulozi se na magnetofon do saves/EVIDENCE), jen klavesnice;;Programy/Databaza
+K-STUDIO;2;MGLD 01;;;graficky editor K-STUDIO (nic se neuklada, bez mysi);;Programy/Grafika
+GR;2;MGLD 00;;;graficky editor GR (nic se neuklada, bez mysi);;Programy/Grafika
+FLAPPY-V1;1;MGLD 03;Up=E,Down=Z;E up:e,Y down:z,Left:Left,Right:Right,Space:Space,Enter:Return,H:h,I:i,Shift:Left Shift,RCL:Keypad +,Stop:Left Ctrl,F1:F1,Esc:Escape;E/Y nahoru/dolu, Space = hod, F1 = konec, Stop (Ctrl) = reset, kody jen klavesnici;P;Logicke hry/FLAPPY
+PONTRIS;1;MGLD 00;Return=Space,pad:start=F1;Left:Left,Right:Right,Up:Up,Down:Down,Start:F1,Swap:Space,Esc:Escape;F1 hra, F2 info, F3 tabulka, F4 barevne, F5 zmena ovladani, F6 editace, F7 ulozit;P;Logicke hry/PONTRIS
+PONTRIS2;1;MGLD 00;Return=Space,pad:start=F1;Left:Left,Right:Right,Up:Up,Down:Down,Start:F1,Swap:Space,Esc:Escape;F1 hra, F2 info, F3 tabulka, F4 barevne, F5 zmena ovladani, F6 editace, F7 ulozit;P;Logicke hry/PONTRIS
+SMYCKY;1;MGLD 00;Return=F1,pad:start=F1;Left:Left,Right:Right,Up:Up,Down:Down,Start:Return,Esc:Escape;F1 hra, F2 info, F3 tabulka, F4 cernobile, F5 zmena ovladani, F6 ulozit;PR;Logicke hry
+BOULD+4;1;MGLD 03;Return=H,Space=H,Up=E,Down=Z;E up:e,Y down:z,Left:Left,Right:Right,H:h,Esc:Escape;H hra, I informace, sipky vlevo/vpravo, E/Y nahoru/dolu (pad a TV: OK = H);PR;Arkady/BOULDER
+MANIC23C;1;MGLD 03;Space=Left Shift,Up=@Left Shift,Down=A,E=@Left Shift,Z=A,pad:y=0;Left:Left,Right:Right,Jump:Left Shift,Jump left:Left Shift&Left,Jump right:Left Shift&Right,Enter:Return,H:h,0:0,Esc:Escape;H hra (menu cheatu: 1-5 volby, 0 spusti hru, Enter = start), sipky, skok: Shift nebo sipka nahoru;P;Plosinovky/MANIC
+PEXESO2;2;MGLD 00;pad:x=2;;menu: 1 hra dvou hracu, 2 proti pocitaci, 3 klavesy, 4 ukazka, 5 konec;P;Deskove hry/PEXESO
+WILLY2;2;MGLD 00, JUMP 0000;Left=Keypad 5,Up=Space,Down=m,Return=Space,pad:up=Space,pad:down=m;Left:Left,Right:Right,Jump:Space,Esc:Escape;sipky vlevo/vpravo, Space nebo sipka nahoru = skok a start;PR;Plosinovky/WILLY
+KVADRO;1;MGLD 00;Left=o,Right=p,Up=q,Down=a,E=q,Z=a,Return=s,pad:start=s;;menu: S start (K klavesnice, J joystick, R redefinice, F barvy);PR;Logicke hry/KVADRO
+KVADRO.E;1;MGLD 00;Left=o,Right=p,Up=q,Down=a,E=q,Z=a,Return=s,pad:start=s;;menu: S start (K klavesnice, J joystick, R redefinice, F barvy);PR;Logicke hry/KVADRO
+PLOTTING;1;MGLD 00;pad:x=1,pad:start=5;;menu: 1 klavesnice, 2 joystick, 3 monochrom, 5 start (po vyberu 1);P;Logicke hry
+GAME2048;1;MGLD 00;Return=s,pad:start=s;Left:Left,Right:Right,Up:Up,Down:Down,Start:Return,Esc:Escape;S nebo Enter start, hra sipkami;PR;Logicke hry
+SOLITER;1;MGLD 00;Up=E,Down=Z,Return=Space;Left:Left,Right:Right,Up:Up,Down:Down,Click:Return,Esc:Escape;sipky = kurzor (mys), Space/Enter = klik, Informace a Zacit hrat;PR;Deskove hry
+ATOMIX;1;MGLD 00;Left=o,Right=p,Up=q,Down=a,E=q,Z=a,pad:start=1,pad:y=r;;menu: 1 start, 2 klavesy, 3 barvy, hra sipky (Q/A/O/P), Space = akce, EOL napoveda, R znovu, 0 konec;P;Logicke hry
+TVARE;1;MGLD 00, TAPELOOP;pad:x=1,pad:start=0;;menu: 1 klavesnice, 2 joystick, 3 barvy, pak 0 = start;P;Logicke hry
+LEMMINGS;1;MGLD 00, TAPELOOP;;;menu: S start, N nastaveni, I informace, H heslo, hra: kurzor sipkami, F1-F12 (K0-K11) = volba cinnosti, Space, dalsi sektory se nahravaji z pasky;;Logicke hry
+DOOM85;1;MGLD 00, JUMP 0100;Up=E,Down=Z,pad:x=1,pad:y=2;E forward:e,Y back:z,Left:Left,Right:Right,Fire:Space,Knife:1,Pistol:2,M music:m,Esc:Escape;Doom85 (raycaster v assembleru 8080, pohled z prvni osoby): na titulce zvolte obtiznost (1 az 5 nebo E a Y a mezernik), E chodi dopredu, Y dozadu, sipky vlevo a vpravo otaceji, carka a tecka (, .) delaji ukrok vlevo a vpravo, mezernik nebo Enter strili, 1 nuz (nizka ucinnost, jen zblizka, bez naboju), 2 pistole, M zapina hudbu, STOP (Ctrl) ukonci level a vrati na titulku, od druhe urovne priserky strelci strili ohnive koule po prime care, priserky chodi po chodbach a honi vas, v bludisku jsou balicky naboju;PR;Arkady
